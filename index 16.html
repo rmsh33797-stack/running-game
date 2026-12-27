@@ -1,0 +1,3394 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>מסלול המכשולים — שלבים ותחרויות</title>
+<style>
+:root {
+--bg-dark: #111827;
+--surface: rgba(17, 24, 39, 0.76);
+--surface-solid: #1e293b;
+--accent: #f97316;
+--accent-hover: #ea580c;
+--blue: #0ea5e9;
+--gold: #facc15;
+--danger: #ef4444;
+--green: #22c55e;
+--sky-text: #f8fafc;
+--muted: #cbd5e1;
+--border: rgba(255, 255, 255, 0.16);
+}
+* {
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+user-select: none;
+-webkit-user-select: none;
+}
+html, body {
+margin: 0;
+padding: 0;
+width: 100%;
+height: 100%;
+overflow: hidden;
+background: #0f172a;
+color: var(--sky-text);
+font-family: "Rubik", "Heebo", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+.app {
+position: relative;
+width: 100%;
+height: 100vh;
+height: 100dvh;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+.hud {
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+z-index: 20;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+padding: 10px 14px;
+pointer-events: none;
+}
+.hud-group {
+display: flex;
+align-items: center;
+gap: 7px;
+flex-wrap: wrap;
+pointer-events: auto;
+}
+.pill {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 6px 11px;
+border-radius: 999px;
+background: var(--surface);
+backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
+border: 1px solid var(--border);
+font-size: 0.88rem;
+font-weight: 700;
+color: #fff;
+box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+white-space: nowrap;
+}
+.pill-label {
+font-weight: 500;
+color: var(--muted);
+font-size: 0.76rem;
+}
+.pill-value {
+font-variant-numeric: tabular-nums;
+direction: ltr;
+unicode-bidi: isolate;
+}
+.pill.gold .pill-value {
+color: var(--gold);
+}
+.pill.rank-pill {
+border-color: rgba(56, 189, 248, 0.55);
+background: rgba(12, 74, 110, 0.78);
+}
+.pill.rank-pill .pill-value {
+color: #7dd3fc;
+}
+.pill.stage-pill {
+border-color: rgba(251, 146, 60, 0.55);
+background: rgba(124, 45, 18, 0.78);
+}
+.hearts {
+display: inline-flex;
+align-items: center;
+gap: 3px;
+font-size: 0.98rem;
+line-height: 1;
+}
+.heart {
+transition: transform 0.2s ease, opacity 0.2s ease;
+display: inline-block;
+}
+.heart.lost {
+opacity: 0.25;
+transform: scale(0.8);
+filter: grayscale(1);
+}
+.icon-btn {
+width: 36px;
+height: 36px;
+border-radius: 50%;
+border: 1px solid var(--border);
+background: var(--surface);
+backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
+color: #fff;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+font-size: 1rem;
+transition: transform 0.12s ease, background 0.15s ease;
+box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+.icon-btn:hover {
+background: rgba(30, 41, 59, 0.92);
+}
+.icon-btn:active {
+transform: scale(0.92);
+}
+.progress-wrap {
+position: absolute;
+top: 56px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 18;
+width: min(460px, calc(100% - 28px));
+background: rgba(15, 23, 42, 0.74);
+border: 1px solid rgba(255, 255, 255, 0.18);
+border-radius: 999px;
+padding: 6px 14px;
+backdrop-filter: blur(6px);
+display: none;
+align-items: center;
+gap: 10px;
+pointer-events: none;
+}
+.progress-wrap.visible {
+display: flex;
+}
+.progress-track {
+position: relative;
+flex: 1 1 auto;
+height: 8px;
+border-radius: 999px;
+background: rgba(255, 255, 255, 0.16);
+}
+.progress-fill {
+position: absolute;
+right: 0;
+top: 0;
+bottom: 0;
+border-radius: 999px;
+background: linear-gradient(90deg, #facc15, #f97316);
+width: 0%;
+}
+.runner-dot {
+position: absolute;
+top: 50%;
+transform: translate(50%, -50%);
+width: 12px;
+height: 12px;
+border-radius: 50%;
+border: 2px solid #fff;
+box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+transition: right 0.08s linear;
+}
+.runner-dot.me {
+width: 15px;
+height: 15px;
+z-index: 3;
+background: #2563eb;
+border-color: #facc15;
+}
+.progress-flag {
+font-size: 0.95rem;
+line-height: 1;
+}
+.progress-text {
+font-size: 0.76rem;
+font-weight: 700;
+color: #f8fafc;
+white-space: nowrap;
+direction: ltr;
+}
+.stage {
+position: relative;
+flex: 1 1 auto;
+width: 100%;
+min-height: 0;
+overflow: hidden;
+touch-action: none;
+}
+canvas {
+display: block;
+width: 100%;
+height: 100%;
+}
+.onboarding-tip {
+position: absolute;
+top: 94px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 15;
+background: rgba(15, 23, 42, 0.74);
+border: 1px solid rgba(255, 255, 255, 0.2);
+border-radius: 999px;
+padding: 6px 14px;
+font-size: 0.83rem;
+color: #f8fafc;
+pointer-events: none;
+opacity: 0;
+transition: opacity 0.3s ease;
+white-space: nowrap;
+backdrop-filter: blur(6px);
+}
+.onboarding-tip.visible {
+opacity: 1;
+}
+.controls-bar {
+position: absolute;
+bottom: 14px;
+left: 14px;
+right: 14px;
+z-index: 20;
+display: flex;
+justify-content: space-between;
+align-items: flex-end;
+pointer-events: none;
+gap: 12px;
+}
+.ctrl-btn {
+pointer-events: auto;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+min-width: 118px;
+height: 54px;
+padding: 0 20px;
+border-radius: 16px;
+border: 1.5px solid rgba(255, 255, 255, 0.28);
+background: rgba(15, 23, 42, 0.62);
+backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
+color: #fff;
+font-family: inherit;
+font-size: 1rem;
+font-weight: 700;
+cursor: pointer;
+box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+touch-action: none;
+}
+.ctrl-btn .arrow {
+font-size: 1.2rem;
+line-height: 1;
+}
+.ctrl-btn.jump-btn {
+border-color: rgba(251, 146, 60, 0.65);
+}
+.ctrl-btn.duck-btn {
+border-color: rgba(56, 189, 248, 0.65);
+}
+.ctrl-btn:active,
+.ctrl-btn.pressed {
+transform: scale(0.94);
+}
+.ctrl-btn.jump-btn:active,
+.ctrl-btn.jump-btn.pressed {
+background: rgba(249, 115, 22, 0.85);
+}
+.ctrl-btn.duck-btn:active,
+.ctrl-btn.duck-btn.pressed {
+background: rgba(14, 165, 233, 0.85);
+}
+.overlay {
+position: absolute;
+inset: 0;
+z-index: 30;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 16px;
+background: rgba(15, 23, 42, 0.48);
+backdrop-filter: blur(5px);
+-webkit-backdrop-filter: blur(5px);
+opacity: 1;
+transition: opacity 0.2s ease;
+overflow-y: auto;
+}
+.overlay.hidden {
+opacity: 0;
+pointer-events: none;
+}
+.card {
+width: 100%;
+max-width: 460px;
+background: rgba(15, 23, 42, 0.92);
+border: 1px solid rgba(255, 255, 255, 0.18);
+border-radius: 24px;
+padding: 22px 22px 20px;
+text-align: center;
+box-shadow: 0 24px 50px rgba(0, 0, 0, 0.48);
+}
+.badge-title {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+font-size: 0.78rem;
+font-weight: 700;
+color: var(--gold);
+background: rgba(250, 204, 21, 0.14);
+border: 1px solid rgba(250, 204, 21, 0.35);
+border-radius: 999px;
+padding: 4px 12px;
+margin-bottom: 8px;
+}
+.card h1,
+.card h2 {
+margin: 0 0 6px;
+font-size: clamp(1.42rem, 3.8vw, 1.9rem);
+font-weight: 800;
+letter-spacing: -0.02em;
+color: #fff;
+}
+.card p {
+margin: 0 0 14px;
+color: var(--muted);
+font-size: 0.9rem;
+line-height: 1.45;
+}
+.mode-tabs {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 8px;
+margin-bottom: 14px;
+}
+.mode-tab {
+border: 1.5px solid rgba(255, 255, 255, 0.16);
+background: rgba(255, 255, 255, 0.05);
+color: #e2e8f0;
+border-radius: 14px;
+padding: 10px 6px;
+cursor: pointer;
+font-family: inherit;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 3px;
+transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.mode-tab .tab-ico {
+font-size: 1.25rem;
+line-height: 1;
+}
+.mode-tab .tab-name {
+font-size: 0.86rem;
+font-weight: 800;
+}
+.mode-tab.active {
+background: rgba(249, 115, 22, 0.22);
+border-color: #fb923c;
+color: #fff;
+box-shadow: 0 4px 14px rgba(249, 115, 22, 0.25);
+}
+.stage-panel {
+background: rgba(255, 255, 255, 0.05);
+border: 1px solid rgba(255, 255, 255, 0.1);
+border-radius: 16px;
+padding: 10px;
+margin-bottom: 14px;
+}
+.stage-panel-title {
+font-size: 0.78rem;
+color: var(--muted);
+margin-bottom: 8px;
+font-weight: 600;
+}
+.stage-grid {
+display: grid;
+grid-template-columns: repeat(5, 1fr);
+gap: 5px;
+max-height: 195px;
+overflow-y: auto;
+padding: 2px;
+}
+.stage-btn {
+border: 1.5px solid rgba(255, 255, 255, 0.18);
+background: rgba(30, 41, 59, 0.85);
+color: #fff;
+border-radius: 11px;
+padding: 6px 4px;
+font-family: inherit;
+font-size: 0.88rem;
+font-weight: 800;
+cursor: pointer;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 2px;
+transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.stage-btn .st-dist {
+font-size: 0.65rem;
+font-weight: 600;
+color: var(--muted);
+direction: ltr;
+}
+.stage-btn.selected {
+background: linear-gradient(135deg, rgba(251, 146, 60, 0.35), rgba(234, 88, 12, 0.35));
+border-color: #fb923c;
+}
+.stage-btn.done {
+border-color: rgba(34, 197, 94, 0.7);
+}
+.stage-btn.locked {
+opacity: 0.42;
+cursor: not-allowed;
+}
+.stage-desc {
+margin-top: 8px;
+font-size: 0.8rem;
+color: #fde68a;
+font-weight: 600;
+}
+.race-panel {
+background: rgba(14, 165, 233, 0.1);
+border: 1px solid rgba(56, 189, 248, 0.3);
+border-radius: 16px;
+padding: 10px 12px;
+margin-bottom: 14px;
+text-align: right;
+}
+.race-rivals {
+display: flex;
+justify-content: space-between;
+gap: 6px;
+margin-top: 8px;
+flex-wrap: wrap;
+}
+.rival-chip {
+flex: 1 1 28%;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 5px;
+padding: 5px 8px;
+border-radius: 999px;
+background: rgba(15, 23, 42, 0.65);
+border: 1px solid rgba(255, 255, 255, 0.14);
+font-size: 0.78rem;
+font-weight: 700;
+color: #fff;
+}
+.rival-dot {
+width: 9px;
+height: 9px;
+border-radius: 50%;
+flex: 0 0 auto;
+}
+.keys-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 8px;
+margin-bottom: 16px;
+}
+.key-box {
+background: rgba(255, 255, 255, 0.06);
+border: 1px solid rgba(255, 255, 255, 0.12);
+border-radius: 12px;
+padding: 8px 6px;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 3px;
+}
+.key-cap {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+min-width: 34px;
+height: 26px;
+padding: 0 8px;
+border-radius: 7px;
+background: rgba(255, 255, 255, 0.14);
+border: 1px solid rgba(255, 255, 255, 0.25);
+font-size: 0.78rem;
+font-weight: 700;
+color: #fff;
+direction: ltr;
+}
+.key-desc {
+font-size: 0.78rem;
+color: #e2e8f0;
+font-weight: 600;
+}
+.stats-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 8px;
+margin-bottom: 16px;
+}
+.stat-card {
+background: rgba(255, 255, 255, 0.06);
+border: 1px solid rgba(255, 255, 255, 0.1);
+border-radius: 14px;
+padding: 10px 6px;
+}
+.stat-num {
+font-size: 1.2rem;
+font-weight: 800;
+color: #fff;
+font-variant-numeric: tabular-nums;
+direction: ltr;
+unicode-bidi: isolate;
+}
+.stat-card.highlight .stat-num {
+color: var(--gold);
+}
+.stat-lbl {
+font-size: 0.73rem;
+color: var(--muted);
+margin-top: 2px;
+}
+.standings-list {
+display: flex;
+flex-direction: column;
+gap: 6px;
+margin-bottom: 16px;
+text-align: right;
+}
+.standing-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 9px 12px;
+border-radius: 12px;
+background: rgba(255, 255, 255, 0.06);
+border: 1px solid rgba(255, 255, 255, 0.1);
+font-size: 0.9rem;
+font-weight: 700;
+}
+.standing-row.is-me {
+background: rgba(37, 99, 235, 0.28);
+border-color: rgba(250, 204, 21, 0.65);
+}
+.standing-left {
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.standing-medal {
+font-size: 1.15rem;
+width: 24px;
+text-align: center;
+}
+.standing-time {
+font-size: 0.82rem;
+color: var(--muted);
+direction: ltr;
+font-variant-numeric: tabular-nums;
+}
+.btn-primary {
+width: 100%;
+padding: 13px 20px;
+border: none;
+border-radius: 14px;
+background: linear-gradient(135deg, #fb923c, #ea580c);
+color: #fff;
+font-family: inherit;
+font-size: 1.02rem;
+font-weight: 800;
+cursor: pointer;
+box-shadow: 0 10px 24px rgba(234, 88, 12, 0.4);
+transition: transform 0.12s ease, filter 0.15s ease;
+}
+.btn-primary:hover {
+filter: brightness(1.06);
+}
+.btn-primary:active {
+transform: scale(0.97);
+}
+.btn-secondary {
+width: 100%;
+margin-top: 9px;
+padding: 10px 18px;
+border: 1px solid rgba(255, 255, 255, 0.22);
+border-radius: 14px;
+background: rgba(255, 255, 255, 0.08);
+color: #fff;
+font-family: inherit;
+font-size: 0.94rem;
+font-weight: 700;
+cursor: pointer;
+transition: background 0.15s ease;
+}
+.btn-secondary:hover {
+background: rgba(255, 255, 255, 0.14);
+}
+.hidden-el {
+display: none !important;
+}
+@media (max-width: 560px) {
+.hud {
+padding: 8px 10px;
+}
+.pill {
+padding: 5px 8px;
+font-size: 0.78rem;
+gap: 4px;
+}
+.pill-label {
+font-size: 0.68rem;
+}
+.hide-xs {
+display: none;
+}
+.icon-btn {
+width: 33px;
+height: 33px;
+font-size: 0.92rem;
+}
+.ctrl-btn {
+min-width: 106px;
+height: 52px;
+padding: 0 16px;
+font-size: 0.95rem;
+}
+.progress-wrap {
+top: 50px;
+padding: 5px 10px;
+}
+}
+.btn-friends-open {
+width: 100%;
+margin-top: 8px;
+padding: 8px 12px;
+border-radius: 12px;
+border: 1.5px solid rgba(56, 189, 248, 0.55);
+background: rgba(14, 165, 233, 0.18);
+color: #e0f2fe;
+font-family: inherit;
+font-size: 0.85rem;
+font-weight: 700;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+transition: background 0.15s ease;
+}
+.btn-friends-open:hover {
+background: rgba(14, 165, 233, 0.3);
+}
+.friends-form {
+display: flex;
+gap: 6px;
+margin-bottom: 10px;
+}
+.friends-input {
+flex: 1 1 auto;
+min-width: 0;
+padding: 9px 12px;
+border-radius: 12px;
+border: 1px solid rgba(255, 255, 255, 0.2);
+background: rgba(30, 41, 59, 0.9);
+color: #fff;
+font-family: inherit;
+font-size: 0.9rem;
+outline: none;
+}
+.friends-input:focus {
+border-color: #38bdf8;
+}
+.btn-small {
+padding: 9px 14px;
+border-radius: 12px;
+border: none;
+background: #0ea5e9;
+color: #fff;
+font-family: inherit;
+font-size: 0.86rem;
+font-weight: 700;
+cursor: pointer;
+white-space: nowrap;
+}
+.btn-small:active { transform: scale(0.95); }
+.friends-list {
+display: flex;
+flex-direction: column;
+gap: 6px;
+max-height: 125px;
+overflow-y: auto;
+margin-bottom: 12px;
+text-align: right;
+}
+.friend-item {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 6px 10px;
+border-radius: 10px;
+background: rgba(255, 255, 255, 0.06);
+border: 1px solid rgba(255, 255, 255, 0.1);
+font-size: 0.85rem;
+font-weight: 700;
+}
+.friend-item-left {
+display: inline-flex;
+align-items: center;
+gap: 7px;
+}
+.friend-time {
+font-size: 0.75rem;
+color: #fde68a;
+direction: ltr;
+margin-right: 6px;
+}
+.friend-remove {
+border: none;
+background: rgba(239, 68, 68, 0.2);
+color: #fca5a5;
+border-radius: 8px;
+width: 24px;
+height: 24px;
+font-size: 0.85rem;
+cursor: pointer;
+line-height: 1;
+}
+.qr-section {
+background: #ffffff;
+border-radius: 16px;
+padding: 12px;
+margin: 8px auto 12px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 6px;
+width: fit-content;
+min-width: 174px;
+min-height: 174px;
+box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+.qr-caption {
+font-size: 0.72rem;
+font-weight: 700;
+color: #0f172a;
+text-align: center;
+}
+.qr-fallback {
+color: #334155;
+font-size: 0.76rem;
+text-align: center;
+max-width: 150px;
+line-height: 1.4;
+}
+.toast {
+position: fixed;
+bottom: 82px;
+left: 50%;
+transform: translateX(-50%) translateY(16px);
+z-index: 60;
+background: rgba(15, 23, 42, 0.94);
+color: #f8fafc;
+border: 1px solid rgba(56, 189, 248, 0.55);
+border-radius: 999px;
+padding: 8px 16px;
+font-size: 0.85rem;
+font-weight: 700;
+box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.2s ease, transform 0.2s ease;
+white-space: nowrap;
+max-width: calc(100vw - 32px);
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.toast.show {
+opacity: 1;
+transform: translateX(-50%) translateY(0);
+}
+.live-badge {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+font-size: 0.78rem;
+font-weight: 800;
+color: #86efac;
+background: rgba(22, 163, 74, 0.2);
+border: 1px solid rgba(34, 197, 94, 0.5);
+border-radius: 999px;
+padding: 4px 12px;
+margin-bottom: 8px;
+}
+.live-dot {
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: #22c55e;
+box-shadow: 0 0 8px #22c55e;
+}
+.room-code-pill {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+background: rgba(14, 165, 233, 0.2);
+border: 1.5px solid rgba(56, 189, 248, 0.6);
+border-radius: 12px;
+padding: 6px 14px;
+font-size: 1.2rem;
+font-weight: 900;
+letter-spacing: 0.14em;
+color: #7dd3fc;
+direction: ltr;
+margin: 4px 0 8px;
+}
+.room-status-text {
+font-size: 0.8rem;
+color: #fde68a;
+font-weight: 700;
+margin: 4px 0 8px;
+min-height: 18px;
+}
+.btn-green {
+width: 100%;
+padding: 12px 16px;
+border: none;
+border-radius: 14px;
+background: linear-gradient(135deg, #22c55e, #15803d);
+color: #fff;
+font-family: inherit;
+font-size: 0.98rem;
+font-weight: 800;
+cursor: pointer;
+box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
+margin-top: 6px;
+}
+.btn-green:active { transform: scale(0.97); }
+.live-btns-row {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 6px;
+margin-bottom: 10px;
+}
+.perk-list {
+display: flex;
+flex-direction: column;
+gap: 7px;
+margin: 8px 0 12px;
+text-align: right;
+}
+.perk-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 8px 12px;
+border-radius: 12px;
+background: rgba(250, 204, 21, 0.08);
+border: 1px solid rgba(250, 204, 21, 0.28);
+font-size: 0.86rem;
+font-weight: 700;
+color: #fff;
+cursor: pointer;
+}
+.perk-toggle {
+padding: 4px 10px;
+border-radius: 999px;
+font-size: 0.74rem;
+font-weight: 800;
+background: rgba(255, 255, 255, 0.14);
+color: #cbd5e1;
+border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.perk-toggle.on {
+background: linear-gradient(135deg, #facc15, #f59e0b);
+color: #0f172a;
+border-color: #fde047;
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div class="app">
+<header class="hud" aria-label="נתוני המשחק">
+<div class="hud-group">
+<div class="pill stage-pill hidden-el" id="hudStagePill">
+<span class="pill-value" id="hudStage">שלב 1</span>
+</div>
+<div class="pill rank-pill hidden-el" id="hudRankPill">
+<span class="pill-label">מיקום</span>
+<span class="pill-value" id="hudRank">1/4</span>
+</div>
+<div class="pill">
+<span class="pill-label">ניקוד</span>
+<span class="pill-value" id="hudScore">0</span>
+</div>
+<div class="pill gold hide-xs">
+<span class="pill-label">שיא</span>
+<span class="pill-value" id="hudBest">0</span>
+</div>
+<div class="pill hide-xs" id="hudDistPill">
+<span class="pill-label">מרחק</span>
+<span class="pill-value" id="hudDistance">0m</span>
+</div>
+<div class="pill" title="חיים">
+<span class="hearts" id="hudHearts" aria-label="3 חיים">
+<span class="heart">❤️</span>
+<span class="heart">❤️</span>
+<span class="heart">❤️</span>
+</span>
+</div>
+</div>
+<div class="hud-group">
+<button type="button" class="icon-btn" id="btnFriendsHud" title="חברים וברקוד קבוצה" aria-label="חברים וברקוד">👥</button>
+<button type="button" class="icon-btn" id="btnMute" title="השתק / הפעל צלילים" aria-label="צליל">🔊</button>
+<button type="button" class="icon-btn" id="btnPause" title="השהה משחק (P)" aria-label="השהיה">⏸</button>
+</div>
+</header>
+<div class="progress-wrap" id="progressWrap" aria-label="התקדמות לקו הסיום">
+<span class="progress-flag">🏁</span>
+<div class="progress-track" id="progressTrack">
+<div class="progress-fill" id="progressFill"></div>
+<div class="runner-dot me" id="dotMe" style="right: 0%;" title="אתה"></div>
+<div class="runner-dot hidden-el" id="dotR0" style="right: 0%; background: #ec4899;"></div>
+<div class="runner-dot hidden-el" id="dotR1" style="right: 0%; background: #22c55e;"></div>
+<div class="runner-dot hidden-el" id="dotR2" style="right: 0%; background: #a855f7;"></div>
+</div>
+<span class="progress-text" id="progressText">0/300m</span>
+</div>
+<main class="stage" id="stage">
+<canvas id="gameCanvas"></canvas>
+<div class="onboarding-tip" id="onboardingTip">
+קפוץ מעל המשוכות האדומות ⬆️ • התכופף מתחת לקורות הכחולות ⬇️
+</div>
+<div class="controls-bar" id="controlsBar">
+<button type="button" class="ctrl-btn jump-btn" id="btnJump" aria-label="קפיצה">
+<span class="arrow">⬆️</span>
+<span>קפיצה</span>
+</button>
+<button type="button" class="ctrl-btn duck-btn" id="btnDuck" aria-label="התכופפות">
+<span class="arrow">⬇️</span>
+<span>התכופפות</span>
+</button>
+</div>
+<div class="overlay" id="startOverlay">
+<div class="card">
+<div class="badge-title">🏃‍♂️ אצטדיון המכשולים</div>
+<h1>מסלול המכשולים</h1>
+<p>בחר מצב משחק, קפוץ מעל משוכות, התכופף מתחת לקורות וחצה ראשון את קו הסיום!</p>
+<div class="mode-tabs" role="tablist" aria-label="מצבי משחק">
+<button type="button" class="mode-tab active" data-mode="STAGE" role="tab" aria-selected="true">
+<span class="tab-ico">🎯</span>
+<span class="tab-name">שלבים</span>
+</button>
+<button type="button" class="mode-tab" data-mode="RACE" role="tab" aria-selected="false">
+<span class="tab-ico">🏁</span>
+<span class="tab-name">תחרות</span>
+</button>
+<button type="button" class="mode-tab" data-mode="ENDLESS" role="tab" aria-selected="false">
+<span class="tab-ico">♾️</span>
+<span class="tab-name">חופשי</span>
+</button>
+</div>
+<div class="stage-panel" id="stagePanel">
+<div class="stage-panel-title" style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+<span>בחר שלב מתוך 100 (סיים שלב כדי לפתוח):</span>
+<button type="button" id="btnOwnerKey" title="פתיחת כל השלבים למנהל" style="border:none;background:transparent;color:#94a3b8;font-size:0.85rem;cursor:pointer;padding:2px 4px;opacity:0.8;">🔑</button>
+</div>
+<div class="stage-grid" id="stageGrid"></div>
+<div class="stage-desc" id="stageDesc">שלב 1: חימום באצטדיון — 280 מטר</div>
+</div>
+<div class="race-panel hidden-el" id="racePanel">
+<div style="font-size: 0.85rem; font-weight: 700; color: #e0f2fe;">
+🏆 מירוץ 500 מטר מול 3 רצים במסלולים מקבילים!
+</div>
+<div style="font-size: 0.74rem; color: #86efac; margin-top: 2px; font-weight: 700;" id="raceModeSubtitle">
+🟢 תומך בחדרי לייב אונליין מול חברים בזמן אמת!
+</div>
+<div class="race-rivals" id="raceRivalsPreview"></div>
+<button type="button" class="btn-friends-open" id="btnOpenFriends">
+<span>🟢</span>
+<span>חדר לייב עם חברים וברקוד (QR)</span>
+</button>
+</div>
+<div class="keys-grid">
+<div class="key-box">
+<span class="key-cap">↑ / Space</span>
+<span class="key-desc">קפיצה מעל מכשול</span>
+</div>
+<div class="key-box">
+<span class="key-cap">↓ / S</span>
+<span class="key-desc">התכופפות / ירידה מהירה</span>
+</div>
+</div>
+<button type="button" class="btn-primary" id="btnStart">התחל שלב 1</button>
+</div>
+</div>
+<div class="overlay hidden" id="pauseOverlay">
+<div class="card">
+<h2>המשחק מושהה</h2>
+<p>קח נשימה קצרה והמשך מאיפה שעצרת.</p>
+<button type="button" class="btn-primary" id="btnResume">המשך ריצה</button>
+<button type="button" class="btn-secondary" id="btnRestartFromPause">התחל מחדש</button>
+<button type="button" class="btn-secondary" id="btnMenuFromPause">חזרה לתפריט</button>
+</div>
+</div>
+<div class="overlay hidden" id="gameOverOverlay">
+<div class="card">
+<div class="badge-title" id="resultBadge" style="display: none;">🏆 שיא חדש!</div>
+<h2 id="resultTitle">הריצה הסתיימה!</h2>
+<p id="resultSubtitle">כל הכבוד על הריצה. מוכן לנסות לשבור את השיא?</p>
+<div class="standings-list hidden-el" id="standingsList"></div>
+<div class="stats-grid" id="statsGrid">
+<div class="stat-card">
+<div class="stat-num" id="finalScore">0</div>
+<div class="stat-lbl">ניקוד</div>
+</div>
+<div class="stat-card">
+<div class="stat-num" id="finalDistance">0m</div>
+<div class="stat-lbl">מרחק</div>
+</div>
+<div class="stat-card highlight">
+<div class="stat-num" id="finalBest">0</div>
+<div class="stat-lbl">שיא</div>
+</div>
+</div>
+<button type="button" class="btn-primary" id="btnActionPrimary">שחק שוב</button>
+<button type="button" class="btn-secondary hidden-el" id="btnShareResult">📲 שתף תוצאה לקבוצת החברים</button>
+<button type="button" class="btn-secondary" id="btnActionSecondary">חזרה לתפריט</button>
+</div>
+</div>
+<div class="overlay hidden" id="friendsOverlay">
+<div class="card" style="max-height: 92vh; overflow-y: auto;">
+<div class="live-badge"><span class="live-dot"></span> מירוץ לייב בזמן אמת</div>
+<h2 style="font-size: 1.35rem;">שחק באותו הזמן מול חברים</h2>
+<div class="friends-form">
+<input type="text" class="friends-input" id="inputMyName" placeholder="השם שלך (למשל: איתי)" maxlength="16" />
+<input type="text" class="friends-input" id="inputGroupName" placeholder="שם הקבוצה" maxlength="20" />
+</div>
+<div class="live-btns-row">
+<button type="button" class="btn-small" id="btnCreateRoom" style="background:#16a34a;">➕ צור חדר לייב</button>
+<button type="button" class="btn-small" id="btnLeaveRoom" style="background:#475569;">🚪 צא מחדר</button>
+</div>
+<div class="friends-form">
+<input type="text" class="friends-input" id="inputRoomCode" placeholder="קוד חדר (4 תווים)" maxlength="6" style="text-transform:uppercase; direction:ltr; text-align:center; font-weight:800; letter-spacing:0.12em;" />
+<button type="button" class="btn-small" id="btnJoinRoom">הצטרף</button>
+</div>
+<div id="liveRoomInfo" class="hidden-el" style="margin: 4px 0 8px;">
+<div style="font-size:0.78rem; color:#cbd5e1;">קוד החדר שלך:</div>
+<div class="room-code-pill" id="liveRoomCodeDisplay">----</div>
+</div>
+<div class="room-status-text" id="roomStatusText"></div>
+<div class="friends-list" id="friendsList"></div>
+<div class="friends-form" id="offlineAddRow">
+<input type="text" class="friends-input" id="inputFriendName" placeholder="הוסף שם חבר למשחק לבד..." maxlength="16" />
+<button type="button" class="btn-small" id="btnAddFriend">+ הוסף</button>
+</div>
+<div class="qr-section" id="qrBox" aria-label="ברקוד להצטרפות לחדר">
+<div id="qrCanvas"></div>
+<div class="qr-caption" id="qrCaption">סרוק במצלמה להצטרפות</div>
+</div>
+<button type="button" class="btn-green hidden-el" id="btnStartLiveRace">🚀 התחל מירוץ לייב לכולם!</button>
+<button type="button" class="btn-primary" id="btnCopyGroupLink" style="padding: 11px 16px; font-size: 0.94rem; margin-top: 8px;">📋 העתק קישור הצטרפות</button>
+<button type="button" class="btn-secondary" id="btnCloseFriends">סגור וחזור למשחק</button>
+</div>
+</div>
+<div class="overlay hidden" id="ownerOverlay">
+<div class="card" style="max-width:360px;">
+<div class="badge-title">👑 גישת מנהל בלעדית</div>
+<h2 style="font-size:1.3rem;" id="ownerTitle">פתיחת כל 100 השלבים וכוחות על</h2>
+<div id="ownerLoginBox">
+<p style="font-size:0.84rem;">הזן את הקוד הסודי שלך כדי לפתוח את מצב המנהל במכשיר שלך בלבד.</p>
+<div class="friends-form">
+<input type="password" inputmode="numeric" class="friends-input" id="inputOwnerCode" placeholder="קוד סודי..." maxlength="12" style="text-align:center;direction:ltr;letter-spacing:0.15em;font-weight:800;" />
+<button type="button" class="btn-small" id="btnOwnerUnlock">פתח</button>
+</div>
+<div id="ownerMsg" style="font-size:0.8rem;color:#fca5a5;min-height:18px;margin-bottom:8px;"></div>
+</div>
+<div id="ownerPerksBox" class="hidden-el">
+<p style="font-size:0.8rem;color:#fde68a;margin-bottom:6px;">מצב מנהל פעיל! בחר איזה כוחות בלעדיים להפעיל:</p>
+<div class="perk-list">
+<div class="perk-row" data-perk="infLives">
+<span>♾️ אין סוף חיים</span>
+<span class="perk-toggle on" id="togInfLives">פעיל</span>
+</div>
+<div class="perk-row" data-perk="goldSkin">
+<span>👑 סקין זהב מלכותי + כתר</span>
+<span class="perk-toggle on" id="togGoldSkin">פעיל</span>
+</div>
+<div class="perk-row" data-perk="doubleJump">
+<span>🦅 קפיצה כפולה באוויר</span>
+<span class="perk-toggle on" id="togDoubleJump">פעיל</span>
+</div>
+<div class="perk-row" data-perk="magnet">
+<span>🧲 מגנט כוכבים</span>
+<span class="perk-toggle on" id="togMagnet">פעיל</span>
+</div>
+</div>
+<button type="button" class="btn-secondary" id="btnOwnerRelock" style="margin-top:0;margin-bottom:8px;">🔒 החזר למצב רגיל (כמו כולם)</button>
+</div>
+<button type="button" class="btn-secondary" id="btnOwnerClose" style="margin-top:0;">סגור</button>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+</main>
+</div>
+<script>
+(function () {
+'use strict';
+const STAGE_SKIES = ['DAY', 'GOLDEN', 'SUNSET', 'NIGHT', 'FINALE'];
+const STAGE_TITLES = [
+'חימום באצטדיון', 'מסלול הזהב', 'אתגר השקיעה', 'בין הערביים', 'זרקורי האצטדיון',
+'ספרינט הברק', 'שמי חצות', 'מכשולי הפלדה', 'חצי הגמר', 'ריצת הכוכבים',
+'סערת הרוח', 'שיא המהירות', 'פסגת ההר', 'אלופי המסלול', 'ליגת הזהב',
+'אליפות הערב', 'דופק מהיר', 'קפיצת העל', 'מסלול האלופים', 'אגדת המאה'
+];
+const STAGES = Array.from({ length: 100 }, (_, i) => {
+const id = i + 1;
+const t = i / 99;
+const distanceM = Math.round(240 + t * 1260);
+const baseSpeed = Math.round(300 + t * 440);
+const maxSpeed = Math.round(baseSpeed + 70 + t * 180);
+const doubleChance = Number(Math.min(0.82, Math.max(0, (t - 0.04) * 0.90)).toFixed(2));
+const tallChance = Number(Math.min(0.85, 0.12 + t * 0.73).toFixed(2));
+const wideOverheadChance = Number(Math.min(0.90, 0.10 + t * 0.80).toFixed(2));
+const gapBase = Number(Math.max(0.68, 1.52 - t * 0.84).toFixed(2));
+const gapVar = Number(Math.max(0.14, 0.45 - t * 0.31).toFixed(2));
+const sky = STAGE_SKIES[Math.floor(i / 2) % STAGE_SKIES.length];
+const tier = Math.floor(i / 10) + 1;
+const title = id === 100 ? 'גמר המאה — אגדת האגדות' : `${STAGE_TITLES[i % STAGE_TITLES.length]} (רמה ${tier})`;
+return { id, name: title, distanceM, baseSpeed, maxSpeed, doubleChance, tallChance, wideOverheadChance, gapBase, gapVar, sky };
+});
+const RACE_DISTANCE_M = 500;
+const PX_PER_METER = 18;
+const RIVAL_DEFS = [
+{ name: 'מאיה', color: '#ec4899', headband: '#fef08a', laneOffset: -18, baseSpeedFactor: 0.97, agility: 0.88 },
+{ name: 'נועם', color: '#22c55e', headband: '#ffffff', laneOffset: -10, baseSpeedFactor: 0.93, agility: 0.82 },
+{ name: 'דני',  color: '#a855f7', headband: '#38bdf8', laneOffset: 10,  baseSpeedFactor: 0.89, agility: 0.78 }
+];
+const stageEl = document.getElementById('stage');
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const hudStagePill = document.getElementById('hudStagePill');
+const hudStage = document.getElementById('hudStage');
+const hudRankPill = document.getElementById('hudRankPill');
+const hudRank = document.getElementById('hudRank');
+const hudScore = document.getElementById('hudScore');
+const hudBest = document.getElementById('hudBest');
+const hudDistance = document.getElementById('hudDistance');
+const hudHearts = document.getElementById('hudHearts');
+const onboardingTip = document.getElementById('onboardingTip');
+const progressWrap = document.getElementById('progressWrap');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+const dotMe = document.getElementById('dotMe');
+const rivalDots = [
+document.getElementById('dotR0'),
+document.getElementById('dotR1'),
+document.getElementById('dotR2')
+];
+const btnMute = document.getElementById('btnMute');
+const btnPause = document.getElementById('btnPause');
+const btnJump = document.getElementById('btnJump');
+const btnDuck = document.getElementById('btnDuck');
+const btnStart = document.getElementById('btnStart');
+const btnResume = document.getElementById('btnResume');
+const btnRestartFromPause = document.getElementById('btnRestartFromPause');
+const btnMenuFromPause = document.getElementById('btnMenuFromPause');
+const startOverlay = document.getElementById('startOverlay');
+const pauseOverlay = document.getElementById('pauseOverlay');
+const gameOverOverlay = document.getElementById('gameOverOverlay');
+const modeTabs = Array.from(document.querySelectorAll('.mode-tab'));
+const stagePanel = document.getElementById('stagePanel');
+const stageGrid = document.getElementById('stageGrid');
+const stageDesc = document.getElementById('stageDesc');
+const racePanel = document.getElementById('racePanel');
+const resultBadge = document.getElementById('resultBadge');
+const resultTitle = document.getElementById('resultTitle');
+const resultSubtitle = document.getElementById('resultSubtitle');
+const standingsList = document.getElementById('standingsList');
+const finalScore = document.getElementById('finalScore');
+const finalDistance = document.getElementById('finalDistance');
+const finalBest = document.getElementById('finalBest');
+const btnActionPrimary = document.getElementById('btnActionPrimary');
+const btnActionSecondary = document.getElementById('btnActionSecondary');
+const btnShareResult = document.getElementById('btnShareResult');
+const btnFriendsHud = document.getElementById('btnFriendsHud');
+const btnOpenFriends = document.getElementById('btnOpenFriends');
+const friendsOverlay = document.getElementById('friendsOverlay');
+const btnCloseFriends = document.getElementById('btnCloseFriends');
+const inputMyName = document.getElementById('inputMyName');
+const inputGroupName = document.getElementById('inputGroupName');
+const inputFriendName = document.getElementById('inputFriendName');
+const btnAddFriend = document.getElementById('btnAddFriend');
+const friendsListEl = document.getElementById('friendsList');
+const raceRivalsPreview = document.getElementById('raceRivalsPreview');
+const qrCanvas = document.getElementById('qrCanvas');
+const btnCopyGroupLink = document.getElementById('btnCopyGroupLink');
+const toastEl = document.getElementById('toast');
+const btnCreateRoom = document.getElementById('btnCreateRoom');
+const btnLeaveRoom = document.getElementById('btnLeaveRoom');
+const btnJoinRoom = document.getElementById('btnJoinRoom');
+const inputRoomCode = document.getElementById('inputRoomCode');
+const liveRoomInfo = document.getElementById('liveRoomInfo');
+const liveRoomCodeDisplay = document.getElementById('liveRoomCodeDisplay');
+const roomStatusText = document.getElementById('roomStatusText');
+const btnStartLiveRace = document.getElementById('btnStartLiveRace');
+const qrCaption = document.getElementById('qrCaption');
+const raceModeSubtitle = document.getElementById('raceModeSubtitle');
+const offlineAddRow = document.getElementById('offlineAddRow');
+const btnOwnerKey = document.getElementById('btnOwnerKey');
+const ownerOverlay = document.getElementById('ownerOverlay');
+const inputOwnerCode = document.getElementById('inputOwnerCode');
+const btnOwnerUnlock = document.getElementById('btnOwnerUnlock');
+const btnOwnerRelock = document.getElementById('btnOwnerRelock');
+const btnOwnerClose = document.getElementById('btnOwnerClose');
+const ownerMsg = document.getElementById('ownerMsg');
+const ownerLoginBox = document.getElementById('ownerLoginBox');
+const ownerPerksBox = document.getElementById('ownerPerksBox');
+const togInfLives = document.getElementById('togInfLives');
+const togGoldSkin = document.getElementById('togGoldSkin');
+const togDoubleJump = document.getElementById('togDoubleJump');
+const togMagnet = document.getElementById('togMagnet');
+const perkRows = Array.from(document.querySelectorAll('.perk-row'));
+const BEST_KEY = 'running_track_game_best_v1';
+const UNLOCK_KEY = 'running_track_unlocked_stage_v1';
+let bestScore = 0;
+let unlockedStage = 1;
+try {
+bestScore = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0;
+unlockedStage = Math.max(1, Math.min(STAGES.length, parseInt(localStorage.getItem(UNLOCK_KEY) || '1', 10) || 1));
+} catch (e) {
+bestScore = 0;
+unlockedStage = 1;
+}
+function saveBestScore(val) {
+try { localStorage.setItem(BEST_KEY, String(val)); } catch (e) {}
+}
+function saveUnlockedStage(val) {
+try { localStorage.setItem(UNLOCK_KEY, String(val)); } catch (e) {}
+}
+const GROUP_KEY = 'running_track_group_v1';
+const FRIEND_COLORS = ['#ec4899', '#22c55e', '#a855f7', '#06b6d4', '#f59e0b', '#f43f5e'];
+let groupState = {
+groupName: 'החבר׳ה שלי',
+myName: 'אתה',
+friends: [
+{ name: 'מאיה', color: '#ec4899', bestTime: null },
+{ name: 'נועם', color: '#22c55e', bestTime: null },
+{ name: 'דני', color: '#a855f7', bestTime: null }
+]
+};
+try {
+const rawGroup = localStorage.getItem(GROUP_KEY);
+if (rawGroup) {
+const parsed = JSON.parse(rawGroup);
+if (parsed && Array.isArray(parsed.friends)) {
+groupState = parsed;
+}
+}
+} catch (e) {}
+function saveGroup() {
+try { localStorage.setItem(GROUP_KEY, JSON.stringify(groupState)); } catch (e) {}
+}
+const FIREBASE_DB_URL = 'https://running-game-9219f-default-rtdb.firebaseio.com';
+const PLAYER_ID_KEY = 'running_track_player_id_v1';
+let myPlayerId = '';
+try {
+myPlayerId = localStorage.getItem(PLAYER_ID_KEY) || '';
+if (!myPlayerId) {
+myPlayerId = 'p_' + Math.random().toString(36).slice(2, 10);
+localStorage.setItem(PLAYER_ID_KEY, myPlayerId);
+}
+} catch (e) {
+myPlayerId = 'p_' + Math.random().toString(36).slice(2, 10);
+}
+let liveRoomCode = '';
+let isLiveHost = false;
+let inLiveMode = false;
+let livePollTimer = null;
+let liveSyncAccum = 0;
+let liveFetchAccum = 0;
+let livePlayersMap = {};
+let lastRaceStartAt = 0;
+let myFinishTimeLive = null;
+let liveSyncInFlight = false;
+let liveFetchInFlight = false;
+const myLiveColor = (() => {
+const idx = myPlayerId.charCodeAt(myPlayerId.length - 1) % FRIEND_COLORS.length;
+return FRIEND_COLORS[idx] || '#2563eb';
+})();
+function randomRoomCode() {
+const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let out = '';
+for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+return out;
+}
+async function fbRequest(path, method = 'GET', body = null) {
+const opts = { method, headers: { 'Content-Type': 'application/json' } };
+if (body !== null) opts.body = JSON.stringify(body);
+const res = await fetch(`${FIREBASE_DB_URL}${path}`, opts);
+if (!res.ok) throw new Error('HTTP ' + res.status);
+return res.json();
+}
+function getLiveRoomUrl(code) {
+let base = 'https://rmsh33797-stack.github.io/running-game/';
+try {
+if (window.location && window.location.protocol.startsWith('http')) {
+base = window.location.origin + window.location.pathname;
+}
+} catch (e) {}
+return base + '#room=' + code;
+}
+function updateLiveUI() {
+if (liveRoomCode) {
+liveRoomInfo.classList.remove('hidden-el');
+liveRoomCodeDisplay.textContent = liveRoomCode;
+inputRoomCode.value = liveRoomCode;
+btnStartLiveRace.classList.toggle('hidden-el', false);
+btnStartLiveRace.textContent = isLiveHost ? '🚀 התחל מירוץ לייב לכולם!' : '🚀 התחל מירוץ לייב (כולם יחד)';
+qrCaption.textContent = `סרוק להצטרפות לחדר ${liveRoomCode}`;
+offlineAddRow.classList.add('hidden-el');
+if (raceModeSubtitle) raceModeSubtitle.textContent = `🟢 מחובר לחדר לייב: ${liveRoomCode}`;
+} else {
+liveRoomInfo.classList.add('hidden-el');
+btnStartLiveRace.classList.add('hidden-el');
+qrCaption.textContent = 'סרוק במצלמה להצטרפות';
+offlineAddRow.classList.remove('hidden-el');
+if (raceModeSubtitle) raceModeSubtitle.textContent = '🟢 תומך בחדרי לייב אונליין מול חברים בזמן אמת!';
+}
+}
+function stopLivePolling() {
+if (livePollTimer) {
+clearInterval(livePollTimer);
+livePollTimer = null;
+}
+}
+function startLobbyPolling() {
+stopLivePolling();
+livePollTimer = setInterval(async () => {
+if (!liveRoomCode) return;
+try {
+const room = await fbRequest(`/rooms/${liveRoomCode}.json`);
+if (!room) {
+roomStatusText.textContent = 'החדר לא נמצא.';
+return;
+}
+livePlayersMap = room.players || {};
+renderFriendsUI();
+const count = Object.keys(livePlayersMap).length;
+if (room.status === 'waiting') {
+roomStatusText.textContent = `🟢 בחדר: ${count} שחקנים מחכים להתחיל...`;
+} else if (room.status === 'racing' && room.startAt && room.startAt !== lastRaceStartAt) {
+lastRaceStartAt = room.startAt;
+inLiveMode = true;
+selectModeTab('RACE');
+friendsOverlay.classList.add('hidden');
+startGame();
+showToast('🏁 המירוץ הלייב התחיל!');
+}
+} catch (e) {
+roomStatusText.textContent = 'שגיאת חיבור ללייב — בדוק אינטרנט.';
+}
+}, 1200);
+}
+async function createLiveRoom() {
+ensureAudio();
+const code = randomRoomCode();
+groupState.myName = inputMyName.value.trim() || groupState.myName || 'שחקן';
+saveGroup();
+roomStatusText.textContent = 'יוצר חדר לייב...';
+try {
+const payload = {
+hostId: myPlayerId,
+status: 'waiting',
+startAt: 0,
+createdAt: Date.now(),
+players: {
+[myPlayerId]: {
+name: groupState.myName,
+color: myLiveColor,
+distPx: 0,
+y: 0,
+isDuck: false,
+lives: MAX_LIVES,
+finishedTime: null,
+updatedAt: Date.now()
+}
+}
+};
+await fbRequest(`/rooms/${code}.json`, 'PUT', payload);
+liveRoomCode = code;
+isLiveHost = true;
+inLiveMode = true;
+lastRaceStartAt = 0;
+livePlayersMap = payload.players;
+updateLiveUI();
+renderFriendsUI();
+renderQRCode();
+startLobbyPolling();
+showToast(`חדר לייב ${code} נוצר! שתף את הברקוד.`);
+} catch (e) {
+roomStatusText.textContent = 'לא ניתן להתחבר ל-Firebase. בדוק חיבור אינטרנט.';
+}
+}
+async function joinLiveRoom(rawCode) {
+const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+if (code.length < 3) {
+showToast('הזן קוד חדר תקין');
+return;
+}
+groupState.myName = inputMyName.value.trim() || groupState.myName || 'שחקן';
+saveGroup();
+roomStatusText.textContent = `מצטרף לחדר ${code}...`;
+try {
+const room = await fbRequest(`/rooms/${code}.json`);
+if (!room) {
+roomStatusText.textContent = `חדר ${code} לא קיים.`;
+showToast(`חדר ${code} לא נמצא`);
+return;
+}
+await fbRequest(`/rooms/${code}/players/${myPlayerId}.json`, 'PUT', {
+name: groupState.myName,
+color: myLiveColor,
+distPx: 0,
+y: 0,
+isDuck: false,
+lives: MAX_LIVES,
+finishedTime: null,
+updatedAt: Date.now()
+});
+liveRoomCode = code;
+isLiveHost = (room.hostId === myPlayerId);
+inLiveMode = true;
+lastRaceStartAt = room.status === 'racing' ? (room.startAt || 0) : 0;
+livePlayersMap = room.players || {};
+livePlayersMap[myPlayerId] = { name: groupState.myName, color: myLiveColor, distPx: 0, y: 0, isDuck: false, lives: MAX_LIVES, finishedTime: null };
+updateLiveUI();
+renderFriendsUI();
+renderQRCode();
+startLobbyPolling();
+showToast(`הצטרפת לחדר ${code}! 🎉`);
+} catch (e) {
+roomStatusText.textContent = 'לא ניתן להתחבר לחדר. בדוק אינטרנט.';
+}
+}
+function leaveLiveRoom() {
+stopLivePolling();
+if (liveRoomCode) {
+fbRequest(`/rooms/${liveRoomCode}/players/${myPlayerId}.json`, 'DELETE').catch(() => {});
+}
+liveRoomCode = '';
+isLiveHost = false;
+inLiveMode = false;
+livePlayersMap = {};
+roomStatusText.textContent = '';
+updateLiveUI();
+renderFriendsUI();
+renderQRCode();
+showToast('יצאת מחדר הלייב');
+}
+async function triggerLiveRaceStart() {
+if (!liveRoomCode) return;
+const ts = Date.now();
+try {
+await fbRequest(`/rooms/${liveRoomCode}/players/${myPlayerId}.json`, 'PATCH', {
+name: groupState.myName || 'שחקן',
+color: myLiveColor,
+distPx: 0,
+y: 0,
+isDuck: false,
+lives: MAX_LIVES,
+finishedTime: null,
+updatedAt: ts
+});
+await fbRequest(`/rooms/${liveRoomCode}.json`, 'PATCH', {
+status: 'racing',
+startAt: ts
+});
+lastRaceStartAt = ts;
+inLiveMode = true;
+selectModeTab('RACE');
+friendsOverlay.classList.add('hidden');
+startGame();
+} catch (e) {
+showToast('שגיאה בהתחלת המירוץ הלייב');
+}
+}
+function pushMyLiveState(finishedTime = null) {
+if (!liveRoomCode || !inLiveMode || liveSyncInFlight) return;
+liveSyncInFlight = true;
+fbRequest(`/rooms/${liveRoomCode}/players/${myPlayerId}.json`, 'PATCH', {
+name: groupState.myName || 'שחקן',
+color: myLiveColor,
+distPx: Math.round(distancePx),
+y: Math.round(player.y),
+isDuck: Boolean(player.isDucking && player.onGround),
+lives: lives,
+finishedTime: finishedTime,
+updatedAt: Date.now()
+}).catch(() => {}).finally(() => { liveSyncInFlight = false; });
+}
+function pullLivePlayers() {
+if (!liveRoomCode || !inLiveMode || liveFetchInFlight) return;
+liveFetchInFlight = true;
+fbRequest(`/rooms/${liveRoomCode}/players.json`).then(players => {
+if (!players) return;
+livePlayersMap = players;
+const others = Object.entries(players)
+.filter(([id]) => id !== myPlayerId)
+.slice(0, 3);
+rivals = others.map(([id, p], idx) => {
+const existing = rivals.find(r => r.liveId === id);
+return {
+liveId: id,
+name: String(p.name || 'חבר').slice(0, 14),
+color: p.color || FRIEND_COLORS[idx % FRIEND_COLORS.length],
+headband: '#ffffff',
+laneOffset: idx === 0 ? -18 : (idx === 1 ? -10 : 10),
+distPx: existing ? existing.distPx : (p.distPx || 0),
+targetDistPx: p.distPx || 0,
+y: existing ? existing.y : (p.y || 0),
+targetY: p.y || 0,
+speed: 400,
+vy: 0,
+onGround: (p.y || 0) >= -2,
+isDucking: Boolean(p.isDuck),
+phase: existing ? existing.phase : 0,
+finishedTime: (typeof p.finishedTime === 'number') ? p.finishedTime : null
+};
+});
+rivalDots.forEach((dot, i) => {
+if (rivals[i]) {
+dot.classList.remove('hidden-el');
+dot.style.background = rivals[i].color;
+} else {
+dot.classList.add('hidden-el');
+}
+});
+}).catch(() => {}).finally(() => { liveFetchInFlight = false; });
+}
+let toastTimer = null;
+function showToast(msg) {
+toastEl.textContent = msg;
+toastEl.classList.add('show');
+if (toastTimer) clearTimeout(toastTimer);
+toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+function encodeGroupPayload() {
+const payload = {
+g: groupState.groupName || 'קבוצה',
+f: groupState.friends.slice(0, 8).map(fr => ({
+n: fr.name,
+c: fr.color,
+t: fr.bestTime || null
+})),
+m: groupState.myName || 'חבר'
+};
+const json = JSON.stringify(payload);
+const bytes = new TextEncoder().encode(json);
+let bin = '';
+bytes.forEach(b => { bin += String.fromCharCode(b); });
+return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decodeGroupPayload(str) {
+const norm = str.replace(/-/g, '+').replace(/_/g, '/');
+const bin = atob(norm);
+const bytes = new Uint8Array(bin.length);
+for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+return JSON.parse(new TextDecoder().decode(bytes));
+}
+function getGroupInviteUrl() {
+let base = 'https://rmsh33797-stack.github.io/running-game/';
+try {
+if (window.location && window.location.protocol.startsWith('http')) {
+base = window.location.origin + window.location.pathname;
+}
+} catch (e) {}
+if (liveRoomCode) return base + '#room=' + liveRoomCode;
+return base + '#group=' + encodeGroupPayload();
+}
+function importGroupFromHash() {
+try {
+const hash = window.location.hash || '';
+if (hash.startsWith('#room=')) {
+const rc = hash.slice(6).trim().toUpperCase();
+if (rc) {
+selectModeTab('RACE');
+friendsOverlay.classList.remove('hidden');
+joinLiveRoom(rc);
+}
+return;
+}
+if (!hash.startsWith('#group=')) return;
+const code = hash.slice(7);
+if (!code) return;
+const data = decodeGroupPayload(code);
+if (data && Array.isArray(data.f)) {
+groupState.groupName = String(data.g || 'הקבוצה').slice(0, 20);
+const merged = data.f.map((fr, idx) => ({
+name: String(fr.n || 'חבר').slice(0, 16),
+color: fr.c || FRIEND_COLORS[idx % FRIEND_COLORS.length],
+bestTime: (typeof fr.t === 'number' && isFinite(fr.t)) ? fr.t : null
+}));
+if (data.m && !merged.some(x => x.name === data.m) && data.m !== groupState.myName) {
+merged.unshift({
+name: String(data.m).slice(0, 16),
+color: '#38bdf8',
+bestTime: null
+});
+}
+groupState.friends = merged.slice(0, 8);
+saveGroup();
+showToast(`הצטרפת לקבוצה "${groupState.groupName}"! 🎉`);
+}
+} catch (e) {}
+}
+function getActiveRivalDefs() {
+const list = groupState.friends.slice(0, 3);
+const defaults = RIVAL_DEFS;
+const result = [];
+for (let i = 0; i < 3; i++) {
+const fr = list[i];
+const def = defaults[i];
+result.push({
+name: fr ? fr.name : def.name,
+color: fr ? fr.color : def.color,
+headband: def.headband,
+laneOffset: def.laneOffset,
+baseSpeedFactor: def.baseSpeedFactor,
+agility: def.agility
+});
+}
+return result;
+}
+function renderRaceRivalsPreview() {
+if (!raceRivalsPreview) return;
+const active = getActiveRivalDefs();
+raceRivalsPreview.innerHTML = active.map(rv =>
+`<span class="rival-chip"><span class="rival-dot" style="background: ${rv.color};"></span> ${rv.name}</span>`
+).join('');
+}
+function renderQRCode() {
+if (!qrCanvas) return;
+qrCanvas.innerHTML = '';
+const url = getGroupInviteUrl();
+if (typeof window.QRCode === 'function') {
+try {
+new window.QRCode(qrCanvas, {
+text: url,
+width: 150,
+height: 150,
+colorDark: '#0f172a',
+colorLight: '#ffffff',
+correctLevel: window.QRCode.CorrectLevel.L
+});
+return;
+} catch (e) {}
+}
+qrCanvas.innerHTML = '<div class="qr-fallback">לא ניתן לטעון את מחולל הברקוד כרגע — השתמש בכפתור העתקת הקישור למטה.</div>';
+}
+function renderFriendsUI() {
+inputMyName.value = groupState.myName || '';
+inputGroupName.value = groupState.groupName || '';
+friendsListEl.innerHTML = '';
+if (liveRoomCode) {
+const entries = Object.entries(livePlayersMap);
+if (entries.length === 0) {
+friendsListEl.innerHTML = '<div style="font-size:0.8rem;color:#cbd5e1;text-align:center;padding:8px;">מחכה לשחקנים שיצטרפו...</div>';
+} else {
+entries.forEach(([id, p]) => {
+const row = document.createElement('div');
+row.className = 'friend-item';
+const isMeTag = id === myPlayerId ? ' (אתה)' : '';
+const stTag = p.finishedTime ? `${p.finishedTime.toFixed(1)}s` : (p.distPx > 30 ? 'רץ...' : 'מוכן');
+row.innerHTML = `<span class="friend-item-left"><span class="rival-dot" style="background:${p.color || '#38bdf8'};"></span><span>${p.name || 'חבר'}${isMeTag}</span></span><span class="friend-time">${stTag}</span>`;
+friendsListEl.appendChild(row);
+});
+}
+renderRaceRivalsPreview();
+return;
+}
+if (groupState.friends.length === 0) {
+friendsListEl.innerHTML = '<div style="font-size:0.8rem;color:#cbd5e1;text-align:center;padding:8px;">עדיין לא נוספו חברים — הוסף שם למעלה!</div>';
+} else {
+groupState.friends.forEach((fr, idx) => {
+const row = document.createElement('div');
+row.className = 'friend-item';
+const timeHtml = fr.bestTime ? `<span class="friend-time">${fr.bestTime.toFixed(1)}s</span>` : '';
+row.innerHTML = `<span class="friend-item-left"><span class="rival-dot" style="background:${fr.color};"></span><span>${fr.name}</span></span><span>${timeHtml}<button type="button" class="friend-remove" data-idx="${idx}" title="הסר">×</button></span>`;
+row.querySelector('.friend-remove').addEventListener('click', () => {
+groupState.friends.splice(idx, 1);
+saveGroup();
+renderFriendsUI();
+renderRaceRivalsPreview();
+renderQRCode();
+});
+friendsListEl.appendChild(row);
+});
+}
+renderRaceRivalsPreview();
+}
+function openFriendsModal() {
+if (screen === 'PLAYING') {
+screen = 'PAUSED';
+setDuck(false);
+btnPause.textContent = '▶';
+}
+renderFriendsUI();
+renderQRCode();
+friendsOverlay.classList.remove('hidden');
+}
+function closeFriendsModal() {
+groupState.myName = inputMyName.value.trim() || 'אתה';
+groupState.groupName = inputGroupName.value.trim() || 'החבר׳ה שלי';
+saveGroup();
+renderRaceRivalsPreview();
+friendsOverlay.classList.add('hidden');
+}
+function copyTextSafe(text, okMsg) {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+} else {
+fallbackCopy(text, okMsg);
+}
+}
+function fallbackCopy(text, okMsg) {
+try {
+const ta = document.createElement('textarea');
+ta.value = text;
+ta.style.position = 'fixed';
+ta.style.opacity = '0';
+document.body.appendChild(ta);
+ta.select();
+document.execCommand('copy');
+document.body.removeChild(ta);
+showToast(okMsg);
+} catch (e) {
+showToast('העתק ידנית מהשורה למעלה');
+}
+}
+let audioCtx = null;
+let muted = false;
+function ensureAudio() {
+if (!audioCtx) {
+const AC = window.AudioContext || window.webkitAudioContext;
+if (AC) audioCtx = new AC();
+}
+if (audioCtx && audioCtx.state === 'suspended') {
+audioCtx.resume().catch(() => {});
+}
+}
+function playTone(type, startFreq, endFreq, duration, volume, delay = 0) {
+if (muted || !audioCtx) return;
+try {
+const now = audioCtx.currentTime + delay;
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = type;
+osc.frequency.setValueAtTime(startFreq, now);
+osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+gain.gain.setValueAtTime(0.0001, now);
+gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start(now);
+osc.stop(now + duration + 0.02);
+} catch (e) {}
+}
+const sfx = {
+jump() { playTone('triangle', 260, 560, 0.14, 0.14); },
+duck() { playTone('sine', 240, 120, 0.1, 0.1); },
+star() {
+playTone('sine', 784, 1046, 0.1, 0.12);
+playTone('triangle', 1046, 1568, 0.14, 0.08, 0.05);
+},
+pass() { playTone('sine', 520, 660, 0.06, 0.05); },
+hit() {
+playTone('sawtooth', 190, 55, 0.28, 0.18);
+playTone('square', 110, 45, 0.22, 0.1, 0.02);
+},
+win() {
+playTone('triangle', 523.25, 523.25, 0.12, 0.12, 0);
+playTone('triangle', 659.25, 659.25, 0.12, 0.12, 0.1);
+playTone('triangle', 783.99, 783.99, 0.14, 0.12, 0.2);
+playTone('triangle', 1046.5, 1046.5, 0.3, 0.15, 0.3);
+}
+};
+let width = 800;
+let height = 500;
+let dpr = 1;
+let groundY = 380;
+let trackHeight = 120;
+let screen = 'MENU';
+let gameMode = 'STAGE';
+let selectedStageId = 1;
+let rafId = null;
+let lastTime = 0;
+let speed = 340;
+const BASE_SPEED = 340;
+const MAX_SPEED = 780;
+let distancePx = 0;
+let goalDistancePx = 0;
+let score = 0;
+let starsCollected = 0;
+let lives = 3;
+const MAX_LIVES = 3;
+let elapsedPlay = 0;
+let invulnTimer = 0;
+let shakeTimer = 0;
+let shakeMag = 0;
+let tipTimer = 0;
+let streak = 0;
+let currentRank = 1;
+let floatingTexts = [];
+let particles = [];
+let clouds = [];
+let spectators = [];
+let rivals = [];
+let obstacles = [];
+let stars = [];
+let spawnTimer = 1.1;
+let lastObstacleType = '';
+let primaryActionFn = null;
+const player = {
+x: 150,
+y: 0,
+vy: 0,
+standW: 36,
+standH: 78,
+duckW: 58,
+duckH: 40,
+isDucking: false,
+onGround: true,
+runPhase: 0,
+squashX: 1,
+squashY: 1,
+jumpBuffer: 0,
+coyoteTimer: 0,
+airJumpsLeft: 0
+};
+const GRAVITY = 2150;
+const JUMP_VEL = -760;
+const FAST_DROP_VEL = 900;
+let duckHeld = false;
+let touchStartY = null;
+function getStageCfg(id) {
+return STAGES.find(s => s.id === id) || STAGES[0];
+}
+function renderStageButtons() {
+stageGrid.innerHTML = '';
+STAGES.forEach(st => {
+const isLocked = st.id > unlockedStage;
+const isDone = st.id < unlockedStage;
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'stage-btn'
++ (st.id === selectedStageId ? ' selected' : '')
++ (isDone ? ' done' : '')
++ (isLocked ? ' locked' : '');
+btn.disabled = isLocked;
+btn.innerHTML = `<span>${isLocked ? '🔒' : st.id}</span><span class="st-dist">${st.distanceM}m</span>`;
+btn.addEventListener('click', () => {
+if (isLocked) return;
+selectedStageId = st.id;
+renderStageButtons();
+updateStartButtonText();
+});
+stageGrid.appendChild(btn);
+});
+const cur = getStageCfg(selectedStageId);
+stageDesc.textContent = `שלב ${cur.id}: ${cur.name} — ${cur.distanceM} מטר · מהירות ⚡${(cur.baseSpeed / 300).toFixed(1)}x`;
+}
+function updateStartButtonText() {
+if (gameMode === 'STAGE') {
+btnStart.textContent = `התחל שלב ${selectedStageId}`;
+} else if (gameMode === 'RACE') {
+btnStart.textContent = 'התחל תחרות! 🏁';
+} else {
+btnStart.textContent = 'התחל ריצה חופשית';
+}
+}
+function selectModeTab(m) {
+gameMode = m;
+modeTabs.forEach(t => {
+const active = t.dataset.mode === m;
+t.classList.toggle('active', active);
+t.setAttribute('aria-selected', String(active));
+});
+stagePanel.classList.toggle('hidden-el', m !== 'STAGE');
+racePanel.classList.toggle('hidden-el', m !== 'RACE');
+updateStartButtonText();
+}
+function initScenery() {
+clouds = [];
+for (let i = 0; i < 6; i++) {
+clouds.push({
+x: Math.random() * width,
+y: 36 + Math.random() * (groundY * 0.34),
+s: 0.65 + Math.random() * 0.85,
+v: 12 + Math.random() * 18
+});
+}
+spectators = [];
+const colors = ['#f97316', '#38bdf8', '#facc15', '#ec4899', '#34d399', '#a78bfa', '#f8fafc', '#fb7185'];
+for (let i = 0; i < 64; i++) {
+spectators.push({
+x: i * 36 + Math.random() * 12,
+row: i % 2,
+color: colors[Math.floor(Math.random() * colors.length)],
+phase: Math.random() * Math.PI * 2
+});
+}
+}
+function resizeCanvas() {
+dpr = Math.min(window.devicePixelRatio || 1, 2);
+const rect = stageEl.getBoundingClientRect();
+width = Math.max(300, Math.floor(rect.width));
+height = Math.max(260, Math.floor(rect.height));
+canvas.width = Math.floor(width * dpr);
+canvas.height = Math.floor(height * dpr);
+canvas.style.width = width + 'px';
+canvas.style.height = height + 'px';
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+trackHeight = Math.round(Math.max(106, Math.min(175, height * 0.27)));
+groundY = height - trackHeight;
+player.x = Math.round(Math.max(70, Math.min(195, width * 0.22)));
+if (clouds.length === 0) initScenery();
+render();
+}
+function triggerJump() {
+if (screen !== 'PLAYING') return;
+ensureAudio();
+player.jumpBuffer = 0.14;
+}
+function setDuck(active) {
+if (active && !duckHeld && screen === 'PLAYING') {
+ensureAudio();
+if (player.onGround) {
+sfx.duck();
+player.squashX = 1.24;
+player.squashY = 0.78;
+spawnDust(player.x, groundY, 6, '#fed7aa');
+} else if (player.vy < FAST_DROP_VEL) {
+player.vy = FAST_DROP_VEL;
+sfx.duck();
+}
+}
+duckHeld = active;
+btnDuck.classList.toggle('pressed', active);
+}
+function togglePause() {
+if (screen === 'PLAYING') {
+screen = 'PAUSED';
+pauseOverlay.classList.remove('hidden');
+btnPause.textContent = '▶';
+setDuck(false);
+} else if (screen === 'PAUSED') {
+screen = 'PLAYING';
+pauseOverlay.classList.add('hidden');
+btnPause.textContent = '⏸';
+lastTime = performance.now();
+}
+}
+function openMenu() {
+screen = 'MENU';
+setDuck(false);
+pauseOverlay.classList.add('hidden');
+gameOverOverlay.classList.add('hidden');
+startOverlay.classList.remove('hidden');
+onboardingTip.classList.remove('visible');
+progressWrap.classList.remove('visible');
+hudStagePill.classList.add('hidden-el');
+hudRankPill.classList.add('hidden-el');
+renderStageButtons();
+updateStartButtonText();
+}
+function updateHUD() {
+hudScore.textContent = String(Math.floor(score));
+hudBest.textContent = String(bestScore);
+const distM = Math.floor(distancePx / PX_PER_METER);
+hudDistance.textContent = distM + 'm';
+if (isAdminPerk('infLives')) {
+hudHearts.innerHTML = '<span style="color:#facc15;font-weight:900;font-size:1.05rem;">∞</span><span>❤️</span>';
+} else {
+if (hudHearts.querySelectorAll('.heart').length !== 3) {
+hudHearts.innerHTML = '<span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span>';
+}
+const heartEls = hudHearts.querySelectorAll('.heart');
+heartEls.forEach((el, idx) => {
+el.classList.toggle('lost', idx >= lives);
+});
+}
+if (gameMode === 'STAGE' && screen === 'PLAYING') {
+hudStage.textContent = `שלב ${selectedStageId} · ⚡${(speed / 300).toFixed(1)}x`;
+}
+if (gameMode === 'STAGE' || gameMode === 'RACE') {
+const goalM = Math.round(goalDistancePx / PX_PER_METER);
+const pct = Math.min(100, Math.max(0, (distancePx / goalDistancePx) * 100));
+progressFill.style.width = pct + '%';
+dotMe.style.right = pct + '%';
+progressText.textContent = `${Math.min(distM, goalM)}/${goalM}m`;
+if (gameMode === 'RACE') {
+rivals.forEach((rv, i) => {
+const rPct = Math.min(100, Math.max(0, (rv.distPx / goalDistancePx) * 100));
+rivalDots[i].style.right = rPct + '%';
+});
+hudRank.textContent = `${currentRank}/${(liveRoomCode && inLiveMode) ? (rivals.length + 1) : 4}`;
+}
+}
+}
+function startGame() {
+ensureAudio();
+screen = 'PLAYING';
+distancePx = 0;
+score = 0;
+starsCollected = 0;
+lives = MAX_LIVES;
+elapsedPlay = 0;
+invulnTimer = 0;
+shakeTimer = 0;
+streak = 0;
+tipTimer = 4.8;
+obstacles = [];
+stars = [];
+particles = [];
+floatingTexts = [];
+spawnTimer = 0.9;
+lastObstacleType = '';
+rivals = [];
+currentRank = 1;
+player.y = 0;
+player.vy = 0;
+player.onGround = true;
+player.isDucking = false;
+player.runPhase = 0;
+player.squashX = 1;
+player.squashY = 1;
+player.jumpBuffer = 0;
+player.coyoteTimer = 0;
+duckHeld = false;
+if (gameMode === 'STAGE') {
+const st = getStageCfg(selectedStageId);
+speed = st.baseSpeed;
+goalDistancePx = st.distanceM * PX_PER_METER;
+hudStage.textContent = `שלב ${st.id} · ⚡${(st.baseSpeed / 300).toFixed(1)}x`;
+hudStagePill.classList.remove('hidden-el');
+hudRankPill.classList.add('hidden-el');
+progressWrap.classList.add('visible');
+rivalDots.forEach(d => d.classList.add('hidden-el'));
+} else if (gameMode === 'RACE') {
+speed = 400;
+goalDistancePx = RACE_DISTANCE_M * PX_PER_METER;
+hudStagePill.classList.add('hidden-el');
+hudRankPill.classList.remove('hidden-el');
+progressWrap.classList.add('visible');
+myFinishTimeLive = null;
+liveSyncAccum = 0;
+liveFetchAccum = 0;
+if (liveRoomCode && inLiveMode) {
+rivals = Object.entries(livePlayersMap)
+.filter(([id]) => id !== myPlayerId)
+.slice(0, 3)
+.map(([id, p], idx) => ({
+liveId: id,
+name: String(p.name || 'חבר').slice(0, 14),
+color: p.color || FRIEND_COLORS[idx % FRIEND_COLORS.length],
+headband: '#ffffff',
+laneOffset: idx === 0 ? -18 : (idx === 1 ? -10 : 10),
+distPx: 0,
+targetDistPx: 0,
+y: 0,
+targetY: 0,
+speed: 400,
+vy: 0,
+onGround: true,
+isDucking: false,
+phase: 0,
+finishedTime: null
+}));
+rivalDots.forEach((d, i) => {
+if (rivals[i]) {
+d.classList.remove('hidden-el');
+d.style.background = rivals[i].color;
+d.style.right = '0%';
+} else {
+d.classList.add('hidden-el');
+}
+});
+pushMyLiveState(null);
+} else {
+rivals = getActiveRivalDefs().map((def, idx) => ({
+name: def.name,
+color: def.color,
+headband: def.headband,
+laneOffset: def.laneOffset,
+baseSpeedFactor: def.baseSpeedFactor,
+agility: def.agility,
+distPx: -idx * 8,
+speed: 385,
+y: 0,
+vy: 0,
+onGround: true,
+isDucking: false,
+duckTimer: 0,
+phase: Math.random() * Math.PI * 2,
+stumbleTimer: 0,
+finishedTime: null
+}));
+rivalDots.forEach((d, i) => {
+d.classList.remove('hidden-el');
+d.style.background = rivals[i].color;
+d.style.right = '0%';
+});
+}
+} else {
+speed = BASE_SPEED;
+goalDistancePx = 0;
+hudStagePill.classList.add('hidden-el');
+hudRankPill.classList.add('hidden-el');
+progressWrap.classList.remove('visible');
+}
+startOverlay.classList.add('hidden');
+pauseOverlay.classList.add('hidden');
+gameOverOverlay.classList.add('hidden');
+btnPause.textContent = '⏸';
+onboardingTip.classList.add('visible');
+updateHUD();
+lastTime = performance.now();
+}
+function showResults(outcome) {
+screen = 'RESULTS';
+setDuck(false);
+onboardingTip.classList.remove('visible');
+const finalInt = Math.floor(score);
+const distM = Math.floor(distancePx / PX_PER_METER);
+const isNewBest = finalInt > bestScore;
+if (isNewBest) {
+bestScore = finalInt;
+saveBestScore(bestScore);
+}
+finalScore.textContent = String(finalInt);
+finalDistance.textContent = distM + 'm';
+finalBest.textContent = String(bestScore);
+standingsList.classList.add('hidden-el');
+btnShareResult.classList.add('hidden-el');
+resultBadge.style.display = 'none';
+if (gameMode === 'STAGE' && outcome === 'WIN') {
+sfx.win();
+spawnBurst(player.x + 20, groundY - 70, 32, ['#facc15', '#f97316', '#38bdf8', '#22c55e', '#ffffff']);
+const completedId = selectedStageId;
+if (completedId < STAGES.length && unlockedStage < completedId + 1) {
+unlockedStage = completedId + 1;
+saveUnlockedStage(unlockedStage);
+}
+resultBadge.textContent = completedId === STAGES.length ? '👑 אלוף האצטדיון!' : '✅ שלב הושלם!';
+resultBadge.style.display = 'inline-flex';
+resultTitle.textContent = completedId === STAGES.length ? '🏆 ניצחת את כל 100 השלבים!' : `עברת את שלב ${completedId}!`;
+resultSubtitle.textContent = `חצית את קו הסיום בזמן ${elapsedPlay.toFixed(1)} שניות ואספת ${starsCollected} כוכבים.`;
+if (completedId < STAGES.length) {
+btnActionPrimary.textContent = `המשך לשלב ${completedId + 1}`;
+primaryActionFn = () => {
+selectedStageId = completedId + 1;
+startGame();
+};
+} else {
+btnActionPrimary.textContent = 'עבור לתחרות מול רצים 🏁';
+primaryActionFn = () => {
+selectModeTab('RACE');
+startGame();
+};
+}
+} else if (gameMode === 'RACE' && outcome === 'WIN') {
+sfx.win();
+spawnBurst(player.x + 20, groundY - 70, 30, ['#facc15', '#38bdf8', '#22c55e', '#ec4899', '#ffffff']);
+const myTime = elapsedPlay;
+const board = [{ name: groupState.myName || 'אתה', color: '#2563eb', isMe: true, distPx: goalDistancePx, time: myTime }];
+rivals.forEach(rv => {
+let estTime = rv.finishedTime;
+if (estTime === null) {
+const remain = Math.max(0, goalDistancePx - rv.distPx);
+estTime = myTime + remain / Math.max(200, rv.speed);
+}
+board.push({ name: rv.name, color: rv.color, isMe: false, distPx: rv.distPx, time: estTime });
+});
+board.sort((a, b) => a.time - b.time);
+const myPos = board.findIndex(r => r.isMe) + 1;
+const medals = ['🥇', '🥈', '🥉', '4️⃣'];
+standingsList.innerHTML = board.map((entry, idx) => `
+<div class="standing-row ${entry.isMe ? 'is-me' : ''}">
+<span class="standing-left">
+<span class="standing-medal">${medals[idx] || (idx + 1)}</span>
+<span class="rival-dot" style="background: ${entry.color};"></span>
+<span>${entry.name}</span>
+</span>
+<span class="standing-time">${entry.time.toFixed(2)}s</span>
+</div>
+`).join('');
+standingsList.classList.remove('hidden-el');
+btnShareResult.classList.remove('hidden-el');
+btnShareResult.dataset.time = myTime.toFixed(2);
+btnShareResult.dataset.pos = String(myPos);
+resultBadge.textContent = myPos === 1 ? '🏆 מקום ראשון!' : `סיימת במקום ${myPos}`;
+resultBadge.style.display = 'inline-flex';
+resultTitle.textContent = myPos === 1 ? 'ניצחת את התחרות!' : 'תוצאות המירוץ';
+resultSubtitle.textContent = myPos === 1
+? 'חצית ראשון את קו הסיום מול כל המתחרים!'
+: 'מירוץ צמוד! נסה שוב כדי לעלות למקום הראשון.';
+btnActionPrimary.textContent = 'מירוץ חדש 🏁';
+primaryActionFn = () => startGame();
+} else {
+if (isNewBest && gameMode === 'ENDLESS') {
+resultBadge.textContent = '🏆 שיא חדש!';
+resultBadge.style.display = 'inline-flex';
+sfx.win();
+}
+resultTitle.textContent = gameMode === 'STAGE'
+? `לא הצלחת לסיים את שלב ${selectedStageId}`
+: (gameMode === 'RACE' ? 'נפסלת לפני קו הסיום' : 'הריצה הסתיימה!');
+resultSubtitle.textContent = `אספת ${starsCollected} כוכבים בדרך. עוד ניסיון אחד!`;
+btnActionPrimary.textContent = 'שחק שוב';
+primaryActionFn = () => startGame();
+}
+btnActionSecondary.textContent = 'חזרה לתפריט';
+updateHUD();
+gameOverOverlay.classList.remove('hidden');
+}
+function spawnDust(x, y, count, color = '#fde68a') {
+for (let i = 0; i < count; i++) {
+particles.push({
+x: x + (Math.random() - 0.5) * 18,
+y: y - Math.random() * 6,
+vx: -speed * (0.18 + Math.random() * 0.25) + (Math.random() - 0.5) * 70,
+vy: -30 - Math.random() * 110,
+r: 2.5 + Math.random() * 4.5,
+life: 0.35 + Math.random() * 0.25,
+maxLife: 0.6,
+color
+});
+}
+}
+function spawnBurst(x, y, count, colors) {
+for (let i = 0; i < count; i++) {
+const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+const spd = 80 + Math.random() * 190;
+particles.push({
+x,
+y,
+vx: Math.cos(ang) * spd,
+vy: Math.sin(ang) * spd - 40,
+r: 3 + Math.random() * 4,
+life: 0.42 + Math.random() * 0.28,
+maxLife: 0.7,
+color: colors[i % colors.length]
+});
+}
+}
+function addFloatingText(x, y, text, color) {
+floatingTexts.push({ x, y, text, color, life: 0.85, maxLife: 0.85 });
+}
+function spawnObstacle() {
+let doubleChance = elapsedPlay > 16 ? 0.32 : 0;
+let tallChance = elapsedPlay > 10 ? 0.35 : 0.15;
+let wideOverheadChance = elapsedPlay > 14 ? 0.45 : 0.2;
+let gapBase = Math.max(0.72, 1.38 - (speed - BASE_SPEED) / 900);
+if (gameMode === 'STAGE') {
+const st = getStageCfg(selectedStageId);
+doubleChance = st.doubleChance;
+tallChance = st.tallChance;
+wideOverheadChance = st.wideOverheadChance;
+gapBase = st.gapBase;
+}
+let type = Math.random() < 0.52 ? 'HURDLE' : 'OVERHEAD';
+if (elapsedPlay < 2.0) type = 'HURDLE';
+else if (elapsedPlay < 4.8 && lastObstacleType === 'HURDLE') type = 'OVERHEAD';
+const startX = width + 70;
+if (type === 'HURDLE') {
+const isTall = Math.random() < tallChance;
+const isDouble = Math.random() < doubleChance;
+const h = isTall ? 56 : 44;
+const w = isDouble ? 54 : 26;
+obstacles.push({
+type: 'HURDLE',
+x: startX,
+w,
+h,
+passed: false,
+hit: false,
+isTall,
+isDouble
+});
+if (Math.random() < 0.62) {
+const arcCount = isDouble ? 3 : 2;
+for (let i = 0; i < arcCount; i++) {
+const offset = (i - (arcCount - 1) / 2) * 34;
+const lift = i === Math.floor(arcCount / 2) ? 18 : 0;
+stars.push({
+x: startX + w / 2 + offset,
+y: groundY - h - 42 - lift,
+r: 11,
+collected: false,
+phase: Math.random() * Math.PI * 2
+});
+}
+}
+} else {
+const w = Math.random() < wideOverheadChance ? 118 : 74;
+const clearance = 50;
+const barThickness = 60;
+obstacles.push({
+type: 'OVERHEAD',
+x: startX,
+w,
+h: barThickness,
+clearance,
+passed: false,
+hit: false
+});
+if (Math.random() < 0.7) {
+const count = w > 100 ? 3 : 2;
+for (let i = 0; i < count; i++) {
+stars.push({
+x: startX + (i + 0.5) * (w / count),
+y: groundY - 22,
+r: 11,
+collected: false,
+phase: Math.random() * Math.PI * 2
+});
+}
+}
+}
+const gapVar = (gameMode === 'STAGE') ? getStageCfg(selectedStageId).gapVar : 0.45;
+lastObstacleType = type;
+spawnTimer = gapBase + Math.random() * gapVar;
+}
+function getPlayerHitbox() {
+const isD = player.isDucking && player.onGround;
+const w = isD ? player.duckW : player.standW;
+const h = isD ? player.duckH : player.standH;
+const padX = isD ? 8 : 7;
+const padTop = isD ? 4 : 8;
+return {
+left: player.x - w / 2 + padX,
+right: player.x + w / 2 - padX,
+top: groundY + player.y - h + padTop,
+bottom: groundY + player.y - 2
+};
+}
+function rectsOverlap(a, b) {
+return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+function update(dt) {
+clouds.forEach(c => {
+c.x -= (c.v + (screen === 'PLAYING' ? speed * 0.03 : 0)) * dt;
+if (c.x < -120) {
+c.x = width + 80;
+c.y = 32 + Math.random() * (groundY * 0.34);
+}
+});
+if (screen === 'MENU') {
+player.runPhase += dt * 10;
+distancePx += 220 * dt;
+return;
+}
+if (screen !== 'PLAYING') return;
+elapsedPlay += dt;
+if (tipTimer > 0) {
+tipTimer -= dt;
+if (tipTimer <= 0) onboardingTip.classList.remove('visible');
+}
+if (gameMode === 'STAGE') {
+const st = getStageCfg(selectedStageId);
+const progress = Math.min(1, distancePx / Math.max(1, goalDistancePx));
+speed = st.baseSpeed + (st.maxSpeed - st.baseSpeed) * progress;
+} else if (gameMode === 'RACE') {
+const progress = Math.min(1, distancePx / Math.max(1, goalDistancePx));
+speed = 400 + progress * 170;
+} else {
+speed = Math.min(MAX_SPEED, BASE_SPEED + elapsedPlay * 9.5);
+}
+distancePx += speed * dt;
+score += (speed * dt) * 0.045;
+if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
+if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+if (player.onGround) player.coyoteTimer = 0.08;
+else player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
+if (player.onGround) {
+player.airJumpsLeft = isAdminPerk('doubleJump') ? 1 : 0;
+}
+if (player.jumpBuffer > 0) {
+player.jumpBuffer = Math.max(0, player.jumpBuffer - dt);
+if (player.coyoteTimer > 0) {
+player.vy = JUMP_VEL;
+player.onGround = false;
+player.isDucking = false;
+player.coyoteTimer = 0;
+player.jumpBuffer = 0;
+player.squashX = 0.8;
+player.squashY = 1.24;
+sfx.jump();
+spawnDust(player.x, groundY, 8, '#fde68a');
+} else if (player.airJumpsLeft > 0) {
+player.airJumpsLeft -= 1;
+player.vy = JUMP_VEL * 0.94;
+player.jumpBuffer = 0;
+player.squashX = 0.78;
+player.squashY = 1.26;
+sfx.star();
+spawnBurst(player.x, groundY + player.y, 10, ['#facc15', '#38bdf8', '#ffffff']);
+}
+}
+player.isDucking = duckHeld && player.onGround;
+if (!player.onGround) {
+player.vy += GRAVITY * dt;
+player.y += player.vy * dt;
+if (player.y >= 0) {
+player.y = 0;
+player.vy = 0;
+player.onGround = true;
+player.squashX = duckHeld ? 1.28 : 1.18;
+player.squashY = duckHeld ? 0.72 : 0.84;
+spawnDust(player.x, groundY, 7, '#fed7aa');
+}
+} else {
+player.runPhase += dt * (speed / 28);
+if (player.isDucking && Math.random() < dt * 26) {
+spawnDust(player.x - 16, groundY, 1, '#fef3c7');
+}
+}
+player.squashX += (1 - player.squashX) * Math.min(1, dt * 14);
+player.squashY += (1 - player.squashY) * Math.min(1, dt * 14);
+if (gameMode === 'RACE') {
+if (liveRoomCode && inLiveMode) {
+liveSyncAccum += dt;
+liveFetchAccum += dt;
+if (liveSyncAccum >= 0.22) {
+liveSyncAccum = 0;
+pushMyLiveState(myFinishTimeLive);
+}
+if (liveFetchAccum >= 0.25) {
+liveFetchAccum = 0;
+pullLivePlayers();
+}
+let aheadCountLive = 0;
+rivals.forEach(rv => {
+const td = (typeof rv.targetDistPx === 'number') ? rv.targetDistPx : rv.distPx;
+const ty = (typeof rv.targetY === 'number') ? rv.targetY : rv.y;
+rv.distPx += (td - rv.distPx) * Math.min(1, dt * 8);
+rv.y += (ty - rv.y) * Math.min(1, dt * 12);
+rv.onGround = rv.y >= -2;
+rv.phase += dt * 14;
+if (rv.distPx > distancePx) aheadCountLive++;
+});
+currentRank = aheadCountLive + 1;
+} else {
+let aheadCount = 0;
+rivals.forEach(rv => {
+if (rv.stumbleTimer > 0) rv.stumbleTimer = Math.max(0, rv.stumbleTimer - dt);
+const gap = distancePx - rv.distPx;
+const rubber = Math.max(-28, Math.min(34, gap * 0.09));
+const stumblePenalty = rv.stumbleTimer > 0 ? 0.65 : 1.0;
+const targetSpeed = (speed * rv.baseSpeedFactor + rubber) * stumblePenalty;
+rv.speed += (targetSpeed - rv.speed) * Math.min(1, dt * 2.5);
+rv.distPx += rv.speed * dt;
+rv.phase += dt * (rv.speed / 28);
+if (rv.finishedTime === null && rv.distPx >= goalDistancePx) {
+rv.finishedTime = elapsedPlay;
+}
+if (rv.distPx > distancePx) aheadCount++;
+const screenX = player.x + (rv.distPx - distancePx);
+if (rv.duckTimer > 0) {
+rv.duckTimer -= dt;
+rv.isDucking = rv.duckTimer > 0;
+} else {
+rv.isDucking = false;
+}
+for (let k = 0; k < obstacles.length; k++) {
+const ob = obstacles[k];
+const dx = ob.x - screenX;
+if (dx > 8 && dx < 95) {
+if (ob.type === 'HURDLE' && rv.onGround && Math.random() < rv.agility * 0.35) {
+rv.vy = JUMP_VEL * 0.96;
+rv.onGround = false;
+} else if (ob.type === 'OVERHEAD' && rv.onGround && !rv.isDucking && Math.random() < rv.agility * 0.45) {
+rv.isDucking = true;
+rv.duckTimer = 0.46;
+}
+}
+}
+if (!rv.onGround) {
+rv.vy += GRAVITY * dt;
+rv.y += rv.vy * dt;
+if (rv.y >= 0) {
+rv.y = 0;
+rv.vy = 0;
+rv.onGround = true;
+}
+}
+});
+currentRank = aheadCount + 1;
+}
+}
+if ((gameMode === 'STAGE' || gameMode === 'RACE') && distancePx >= goalDistancePx) {
+if (gameMode === 'RACE' && liveRoomCode && inLiveMode) {
+myFinishTimeLive = elapsedPlay;
+pushMyLiveState(elapsedPlay);
+}
+showResults('WIN');
+return;
+}
+const nearFinish = (gameMode === 'STAGE' || gameMode === 'RACE') && (goalDistancePx - distancePx) < 420;
+spawnTimer -= dt;
+if (spawnTimer <= 0 && !nearFinish) {
+spawnObstacle();
+}
+const pBox = getPlayerHitbox();
+for (let i = obstacles.length - 1; i >= 0; i--) {
+const ob = obstacles[i];
+ob.x -= speed * dt;
+const oBox = ob.type === 'HURDLE'
+? { left: ob.x + 3, right: ob.x + ob.w - 3, top: groundY - ob.h + 4, bottom: groundY }
+: { left: ob.x + 4, right: ob.x + ob.w - 4, top: -9999, bottom: groundY - ob.clearance };
+if (!ob.passed && ob.x + ob.w < player.x - 20) {
+ob.passed = true;
+if (!ob.hit) {
+streak += 1;
+score += 10;
+if (streak > 0 && streak % 5 === 0) {
+score += 25;
+addFloatingText(player.x + 12, groundY - 95, `רצף ${streak}! +35`, '#38bdf8');
+} else {
+addFloatingText(player.x, groundY - 82, '+10', '#fef08a');
+}
+sfx.pass();
+}
+}
+if (!ob.hit && invulnTimer <= 0 && rectsOverlap(pBox, oBox)) {
+ob.hit = true;
+if (isAdminPerk('infLives')) {
+invulnTimer = 0.85;
+shakeTimer = 0.14;
+shakeMag = 4;
+sfx.star();
+spawnBurst(player.x, groundY + player.y - 36, 12, ['#facc15', '#fde047', '#ffffff']);
+addFloatingText(player.x, groundY - 102, '👑 מוגן!', '#facc15');
+} else {
+streak = 0;
+lives -= 1;
+invulnTimer = 1.25;
+shakeTimer = 0.28;
+shakeMag = 9;
+if (gameMode === 'RACE') {
+distancePx = Math.max(0, distancePx - 48);
+}
+sfx.hit();
+spawnBurst(player.x, groundY + player.y - 36, 16, ['#ef4444', '#fb923c', '#ffffff']);
+addFloatingText(player.x, groundY - 102, 'אוץ׳!', '#f87171');
+updateHUD();
+if (lives <= 0) {
+showResults('LOSE');
+return;
+}
+}
+}
+if (ob.x + ob.w < -120) {
+obstacles.splice(i, 1);
+}
+}
+for (let i = stars.length - 1; i >= 0; i--) {
+const st = stars[i];
+st.x -= speed * dt;
+st.phase += dt * 5;
+if (isAdminPerk('magnet')) {
+const dxM = player.x - st.x;
+const dyM = (groundY + player.y - 36) - st.y;
+const distM = Math.hypot(dxM, dyM);
+if (distM < 230 && distM > 1) {
+st.x += (dxM / distM) * 560 * dt;
+st.y += (dyM / distM) * 560 * dt;
+}
+}
+const sBox = { left: st.x - st.r, right: st.x + st.r, top: st.y - st.r, bottom: st.y + st.r };
+if (!st.collected && rectsOverlap(pBox, sBox)) {
+st.collected = true;
+starsCollected += 1;
+score += 25;
+sfx.star();
+spawnBurst(st.x, st.y, 10, ['#facc15', '#fef08a', '#fb923c']);
+addFloatingText(st.x, st.y - 12, '+25', '#facc15');
+}
+if (st.collected || st.x < -60) stars.splice(i, 1);
+}
+for (let i = particles.length - 1; i >= 0; i--) {
+const p = particles[i];
+p.x += p.vx * dt;
+p.y += p.vy * dt;
+p.vy += 420 * dt;
+p.life -= dt;
+if (p.life <= 0) particles.splice(i, 1);
+}
+for (let i = floatingTexts.length - 1; i >= 0; i--) {
+const ft = floatingTexts[i];
+ft.y -= 52 * dt;
+ft.life -= dt;
+if (ft.life <= 0) floatingTexts.splice(i, 1);
+}
+updateHUD();
+}
+function getSkyTheme() {
+if (gameMode === 'STAGE') return getStageCfg(selectedStageId).sky;
+if (gameMode === 'RACE') return 'GOLDEN';
+const cycle = (Math.sin(distancePx / 16000) + 1) / 2;
+return cycle < 0.6 ? 'DAY' : 'SUNSET';
+}
+function drawSkyAndStadium() {
+const theme = getSkyTheme();
+const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+let isNight = false;
+if (theme === 'DAY') {
+skyGrad.addColorStop(0, '#0284c7');
+skyGrad.addColorStop(0.55, '#38bdf8');
+skyGrad.addColorStop(1, '#fed7aa');
+} else if (theme === 'GOLDEN') {
+skyGrad.addColorStop(0, '#0369a1');
+skyGrad.addColorStop(0.55, '#fb923c');
+skyGrad.addColorStop(1, '#fef08a');
+} else if (theme === 'SUNSET') {
+skyGrad.addColorStop(0, '#1e3a8a');
+skyGrad.addColorStop(0.5, '#ea580c');
+skyGrad.addColorStop(1, '#fde68a');
+} else if (theme === 'NIGHT') {
+isNight = true;
+skyGrad.addColorStop(0, '#020617');
+skyGrad.addColorStop(0.6, '#0f172a');
+skyGrad.addColorStop(1, '#1e3a8a');
+} else {
+isNight = true;
+skyGrad.addColorStop(0, '#09090b');
+skyGrad.addColorStop(0.55, '#3b0764');
+skyGrad.addColorStop(1, '#c2410c');
+}
+ctx.fillStyle = skyGrad;
+ctx.fillRect(0, 0, width, groundY);
+if (isNight) {
+ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+for (let i = 0; i < 28; i++) {
+const sx = (i * 97 + 23) % width;
+const sy = (i * 53 + 17) % Math.max(60, groundY - 90);
+const r = (i % 3 === 0) ? 1.8 : 1.1;
+ctx.beginPath();
+ctx.arc(sx, sy, r, 0, Math.PI * 2);
+ctx.fill();
+}
+} else {
+const sunX = width * 0.78;
+const sunY = theme === 'SUNSET' ? groundY * 0.48 : groundY * 0.28;
+const sunGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 110);
+sunGlow.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
+sunGlow.addColorStop(0.3, 'rgba(253, 224, 71, 0.45)');
+sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+ctx.fillStyle = sunGlow;
+ctx.beginPath();
+ctx.arc(sunX, sunY, 110, 0, Math.PI * 2);
+ctx.fill();
+}
+clouds.forEach(c => {
+ctx.fillStyle = isNight ? 'rgba(148, 163, 184, 0.22)' : 'rgba(255, 255, 255, 0.82)';
+ctx.beginPath();
+ctx.arc(c.x, c.y, 18 * c.s, 0, Math.PI * 2);
+ctx.arc(c.x + 18 * c.s, c.y - 6 * c.s, 22 * c.s, 0, Math.PI * 2);
+ctx.arc(c.x + 40 * c.s, c.y, 16 * c.s, 0, Math.PI * 2);
+ctx.fill();
+});
+ctx.fillStyle = isNight ? '#0f172a' : '#0f766e';
+ctx.beginPath();
+ctx.moveTo(0, groundY);
+const hillShift = (distancePx * 0.06) % 360;
+for (let x = -360; x <= width + 360; x += 180) {
+const hx = x - hillShift;
+ctx.quadraticCurveTo(hx + 90, groundY - 120, hx + 180, groundY - 40);
+}
+ctx.lineTo(width, groundY);
+ctx.closePath();
+ctx.fill();
+const standTop = groundY - 76;
+ctx.fillStyle = isNight ? '#1e293b' : '#334155';
+ctx.fillRect(0, standTop, width, 42);
+ctx.fillStyle = '#0f172a';
+ctx.fillRect(0, standTop + 20, width, 22);
+ctx.fillRect(0, standTop - 8, width, 8);
+const poleSpacing = 440;
+const poleOffset = (distancePx * 0.14) % poleSpacing;
+for (let x = -poleOffset; x < width + poleSpacing; x += poleSpacing) {
+ctx.fillStyle = '#475569';
+ctx.fillRect(x, standTop - 74, 6, 74);
+ctx.fillStyle = '#e2e8f0';
+ctx.fillRect(x - 14, standTop - 84, 34, 14);
+ctx.fillStyle = isNight ? '#fef08a' : '#fef9c3';
+ctx.fillRect(x - 10, standTop - 81, 26, 8);
+if (isNight) {
+const beam = ctx.createLinearGradient(x, standTop - 70, x, groundY);
+beam.addColorStop(0, 'rgba(254, 240, 138, 0.22)');
+beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
+ctx.fillStyle = beam;
+ctx.beginPath();
+ctx.moveTo(x - 12, standTop - 70);
+ctx.lineTo(x + 18, standTop - 70);
+ctx.lineTo(x + 95, groundY);
+ctx.lineTo(x - 90, groundY);
+ctx.closePath();
+ctx.fill();
+}
+}
+const specSpan = spectators.length * 36;
+spectators.forEach(sp => {
+const sx = ((sp.x - distancePx * 0.18) % specSpan + specSpan) % specSpan - 40;
+if (sx < -20 || sx > width + 20) return;
+const bob = Math.sin(performance.now() * 0.008 + sp.phase) * (screen === 'PLAYING' ? 2.8 : 1);
+const sy = standTop + 14 + sp.row * 16 + bob;
+ctx.fillStyle = sp.color;
+ctx.beginPath();
+ctx.roundRect(sx - 5, sy, 10, 12, 3);
+ctx.fill();
+ctx.fillStyle = '#fde68a';
+ctx.beginPath();
+ctx.arc(sx, sy - 4, 4, 0, Math.PI * 2);
+ctx.fill();
+});
+ctx.fillStyle = isNight ? '#14532d' : '#16a34a';
+ctx.fillRect(0, groundY - 34, width, 34);
+ctx.fillStyle = isNight ? '#166534' : '#15803d';
+const stripeW = 84;
+const grassOff = (distancePx * 0.48) % (stripeW * 2);
+for (let x = -stripeW * 2; x < width + stripeW * 2; x += stripeW * 2) {
+ctx.fillRect(x - grassOff, groundY - 34, stripeW, 34);
+}
+ctx.fillStyle = '#e2e8f0';
+ctx.fillRect(0, groundY - 12, width, 3);
+const railOff = (distancePx * 0.65) % 90;
+for (let x = -railOff; x < width + 90; x += 90) {
+ctx.fillStyle = '#cbd5e1';
+ctx.fillRect(x, groundY - 12, 4, 12);
+}
+const trackGrad = ctx.createLinearGradient(0, groundY, 0, height);
+trackGrad.addColorStop(0, '#c2410c');
+trackGrad.addColorStop(0.35, '#b43d14');
+trackGrad.addColorStop(1, '#7c2d12');
+ctx.fillStyle = trackGrad;
+ctx.fillRect(0, groundY, width, trackHeight);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(0, groundY, width, 4);
+const lane1 = groundY + trackHeight * 0.34;
+const lane2 = groundY + trackHeight * 0.68;
+ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+ctx.fillRect(0, lane1, width, 2.5);
+ctx.fillRect(0, lane2, width, 2.5);
+const dashW = 48;
+const dashGap = 52;
+const dashPeriod = dashW + dashGap;
+const dashOff = distancePx % dashPeriod;
+ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+for (let x = -dashOff; x < width + dashPeriod; x += dashPeriod) {
+ctx.fillRect(x, groundY + 14, dashW, 3);
+ctx.fillRect(x + 25, lane1 + 14, dashW, 3);
+}
+}
+function drawFinishLine() {
+if (gameMode !== 'STAGE' && gameMode !== 'RACE') return;
+const finishX = player.x + (goalDistancePx - distancePx);
+if (finishX < -80 || finishX > width + 80) return;
+const sq = 12;
+const rows = Math.ceil(trackHeight / sq);
+for (let r = 0; r < rows; r++) {
+for (let c = 0; c < 3; c++) {
+ctx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#0f172a';
+ctx.fillRect(finishX + c * sq - 18, groundY + r * sq, sq, sq);
+}
+}
+ctx.fillStyle = '#1e293b';
+ctx.fillRect(finishX - 4, groundY - 165, 8, 165);
+ctx.fillStyle = '#facc15';
+ctx.beginPath();
+ctx.roundRect(finishX - 46, groundY - 188, 92, 30, 8);
+ctx.fill();
+ctx.fillStyle = '#0f172a';
+ctx.font = '800 14px "Rubik", "Heebo", sans-serif';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText('🏁 סיום', finishX, groundY - 172);
+ctx.textBaseline = 'alphabetic';
+}
+function drawObstacle(ob) {
+if (ob.type === 'HURDLE') {
+const x = ob.x;
+const w = ob.w;
+const h = ob.h;
+const topY = groundY - h;
+ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+ctx.beginPath();
+ctx.ellipse(x + w / 2, groundY + 4, w * 0.65, 5, 0, 0, Math.PI * 2);
+ctx.fill();
+const drawSingleHurdle = (hx, hw) => {
+ctx.fillStyle = '#1e293b';
+ctx.fillRect(hx - 4, groundY - 5, hw + 8, 6);
+ctx.fillStyle = '#e2e8f0';
+ctx.fillRect(hx + 2, topY + 12, 5, h - 14);
+ctx.fillRect(hx + hw - 7, topY + 12, 5, h - 14);
+ctx.fillStyle = '#dc2626';
+ctx.beginPath();
+ctx.roundRect(hx - 2, topY, hw + 4, 15, 4);
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(hx + hw * 0.22, topY, hw * 0.2, 15);
+ctx.fillRect(hx + hw * 0.64, topY, hw * 0.2, 15);
+ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
+ctx.lineWidth = 1.5;
+ctx.beginPath();
+ctx.roundRect(hx - 2, topY, hw + 4, 15, 4);
+ctx.stroke();
+};
+if (ob.isDouble) {
+drawSingleHurdle(x, 22);
+drawSingleHurdle(x + 30, 22);
+} else {
+drawSingleHurdle(x, w);
+}
+} else {
+const x = ob.x;
+const w = ob.w;
+const clearance = ob.clearance;
+const barBottom = groundY - clearance;
+const barTop = barBottom - ob.h;
+ctx.fillStyle = '#0f172a';
+ctx.fillRect(x + 4, barBottom - 6, 7, clearance + 8);
+ctx.fillRect(x + w - 11, barBottom - 6, 7, clearance + 8);
+ctx.fillStyle = '#0c4a6e';
+ctx.fillRect(x - 2, barTop - 8, w + 4, 10);
+ctx.fillStyle = '#0284c7';
+ctx.beginPath();
+ctx.roundRect(x - 4, barTop, w + 8, ob.h, 8);
+ctx.fill();
+ctx.save();
+ctx.beginPath();
+ctx.roundRect(x - 4, barTop, w + 8, ob.h, 8);
+ctx.clip();
+ctx.fillStyle = '#facc15';
+for (let sx = -ob.h; sx < w + ob.h + 24; sx += 26) {
+ctx.beginPath();
+ctx.moveTo(x + sx, barBottom);
+ctx.lineTo(x + sx + 12, barBottom);
+ctx.lineTo(x + sx + 26, barTop);
+ctx.lineTo(x + sx + 14, barTop);
+ctx.closePath();
+ctx.fill();
+}
+ctx.restore();
+ctx.strokeStyle = '#0c4a6e';
+ctx.lineWidth = 2.5;
+ctx.beginPath();
+ctx.roundRect(x - 4, barTop, w + 8, ob.h, 8);
+ctx.stroke();
+ctx.fillStyle = '#38bdf8';
+ctx.fillRect(x, barBottom - 4, w, 4);
+ctx.fillStyle = '#0f172a';
+ctx.beginPath();
+ctx.arc(x + w / 2, barTop + ob.h / 2, 13, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = '#facc15';
+ctx.font = 'bold 15px sans-serif';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText('▼', x + w / 2, barTop + ob.h / 2 + 1);
+ctx.textBaseline = 'alphabetic';
+ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+ctx.fillRect(x, groundY, w, 7);
+}
+}
+function drawStar(st) {
+const bob = Math.sin(st.phase) * 4;
+const x = st.x;
+const y = st.y + bob;
+const outer = st.r;
+const inner = st.r * 0.48;
+ctx.save();
+ctx.translate(x, y);
+ctx.rotate(Math.sin(st.phase * 0.6) * 0.2);
+ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+ctx.beginPath();
+ctx.arc(0, 0, outer + 5, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = '#facc15';
+ctx.strokeStyle = '#ca8a04';
+ctx.lineWidth = 1.6;
+ctx.beginPath();
+for (let i = 0; i < 10; i++) {
+const r = i % 2 === 0 ? outer : inner;
+const a = (i * Math.PI) / 5 - Math.PI / 2;
+if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+}
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+ctx.restore();
+}
+function drawRunnerSprite(x, yBottom, phase, isDuck, onGround, jerseyColor, bandColor, scale = 1, alpha = 1, label = '') {
+ctx.save();
+ctx.globalAlpha = alpha;
+ctx.translate(x, yBottom);
+ctx.scale(scale, scale);
+if (isDuck) {
+ctx.strokeStyle = '#1e293b';
+ctx.lineWidth = 9;
+ctx.lineCap = 'round';
+ctx.beginPath();
+ctx.moveTo(-6, -12);
+ctx.lineTo(-24, -6);
+ctx.stroke();
+ctx.strokeStyle = '#0f172a';
+ctx.beginPath();
+ctx.moveTo(-2, -12);
+ctx.lineTo(24, -5);
+ctx.stroke();
+ctx.fillStyle = '#f97316';
+ctx.beginPath();
+ctx.roundRect(18, -11, 14, 7, 3);
+ctx.roundRect(-29, -11, 12, 7, 3);
+ctx.fill();
+ctx.fillStyle = jerseyColor;
+ctx.beginPath();
+ctx.roundRect(-18, -28, 28, 18, 8);
+ctx.fill();
+ctx.fillStyle = '#facc15';
+ctx.fillRect(-10, -28, 6, 18);
+ctx.fillStyle = '#f5cba7';
+ctx.beginPath();
+ctx.arc(14, -27, 11, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = bandColor;
+ctx.fillRect(4, -33, 20, 4.5);
+const wave = Math.sin(performance.now() * 0.025) * 4;
+ctx.strokeStyle = bandColor;
+ctx.lineWidth = 3.5;
+ctx.beginPath();
+ctx.moveTo(4, -31);
+ctx.quadraticCurveTo(-8, -32 + wave, -18, -27 - wave);
+ctx.stroke();
+ctx.fillStyle = '#0f172a';
+ctx.beginPath();
+ctx.arc(19, -27, 2, 0, Math.PI * 2);
+ctx.fill();
+} else {
+const p = onGround ? phase : 1.05;
+const legSwing = Math.sin(p) * (onGround ? 19 : 14);
+const armSwing = -Math.sin(p) * (onGround ? 16 : 12);
+const bodyBob = onGround ? Math.abs(Math.cos(p)) * 4.5 : 0;
+ctx.translate(0, -bodyBob);
+ctx.strokeStyle = jerseyColor;
+ctx.lineWidth = 7;
+ctx.lineCap = 'round';
+ctx.beginPath();
+ctx.moveTo(0, -48);
+ctx.lineTo(-armSwing * 0.85, -34);
+ctx.stroke();
+ctx.strokeStyle = '#334155';
+ctx.lineWidth = 9;
+ctx.beginPath();
+ctx.moveTo(-2, -28);
+ctx.lineTo(-legSwing * 0.7, -14);
+ctx.lineTo(-legSwing, -4);
+ctx.stroke();
+ctx.fillStyle = '#ea580c';
+ctx.beginPath();
+ctx.roundRect(-legSwing - 4, -8, 13, 7, 3);
+ctx.fill();
+ctx.strokeStyle = '#0f172a';
+ctx.lineWidth = 9;
+ctx.beginPath();
+ctx.moveTo(2, -28);
+ctx.lineTo(legSwing * 0.75, -14);
+ctx.lineTo(legSwing, -4);
+ctx.stroke();
+ctx.fillStyle = '#f97316';
+ctx.beginPath();
+ctx.roundRect(legSwing - 4, -8, 14, 7, 3);
+ctx.fill();
+ctx.fillStyle = '#0f172a';
+ctx.beginPath();
+ctx.roundRect(-10, -34, 20, 11, 4);
+ctx.fill();
+ctx.save();
+ctx.translate(0, -32);
+ctx.rotate(0.14);
+ctx.fillStyle = jerseyColor;
+ctx.beginPath();
+ctx.roundRect(-11, -24, 22, 26, 7);
+ctx.fill();
+ctx.fillStyle = '#facc15';
+ctx.fillRect(-2, -24, 5, 26);
+ctx.restore();
+ctx.strokeStyle = '#f5cba7';
+ctx.lineWidth = 7;
+ctx.beginPath();
+ctx.moveTo(3, -49);
+ctx.lineTo(armSwing * 0.9 + 5, -36);
+ctx.stroke();
+ctx.fillStyle = '#f5cba7';
+ctx.beginPath();
+ctx.arc(6, -66, 12, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = '#1e293b';
+ctx.beginPath();
+ctx.arc(4, -70, 11, Math.PI, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = bandColor;
+ctx.fillRect(-5, -72, 22, 4.5);
+const wave = Math.sin(performance.now() * 0.022) * 5;
+ctx.strokeStyle = bandColor;
+ctx.lineWidth = 3.5;
+ctx.beginPath();
+ctx.moveTo(-5, -70);
+ctx.quadraticCurveTo(-18, -72 + wave, -28, -65 - wave);
+ctx.stroke();
+ctx.fillStyle = '#0f172a';
+ctx.beginPath();
+ctx.arc(11, -66, 2, 0, Math.PI * 2);
+ctx.fill();
+}
+if (label) {
+ctx.font = '800 13px "Rubik", "Heebo", sans-serif';
+ctx.textAlign = 'center';
+const ly = isDuck ? -48 : -88;
+ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+ctx.beginPath();
+ctx.roundRect(-24, ly - 11, 48, 18, 6);
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+ctx.fillText(label, 0, ly + 2);
+}
+ctx.restore();
+}
+function render() {
+ctx.save();
+if (shakeTimer > 0) {
+ctx.translate((Math.random() - 0.5) * shakeMag * 2, (Math.random() - 0.5) * shakeMag * 2);
+}
+drawSkyAndStadium();
+drawFinishLine();
+if (gameMode === 'RACE') {
+rivals.forEach(rv => {
+if (rv.laneOffset < 0) {
+const rx = player.x + (rv.distPx - distancePx);
+if (rx > -80 && rx < width + 80) {
+const ry = groundY + rv.laneOffset + rv.y;
+drawRunnerSprite(rx, ry, rv.phase, rv.isDucking, rv.onGround, rv.color, rv.headband, 0.88, 0.86, rv.name);
+}
+}
+});
+}
+stars.forEach(st => { if (!st.collected) drawStar(st); });
+obstacles.forEach(drawObstacle);
+if (!(invulnTimer > 0 && Math.floor(invulnTimer * 14) % 2 === 0)) {
+const heightRatio = Math.max(0.28, 1 - Math.abs(player.y) / 190);
+ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+ctx.beginPath();
+ctx.ellipse(player.x, groundY + 4, (player.isDucking ? 30 : 20) * heightRatio, 5.5 * heightRatio, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.save();
+ctx.translate(player.x, groundY + player.y);
+ctx.scale(player.squashX, player.squashY);
+const useGold = isAdminPerk('goldSkin');
+drawRunnerSprite(0, 0, player.runPhase, player.isDucking, player.onGround, useGold ? '#eab308' : '#2563eb', useGold ? '#fef08a' : '#ef4444', 1, 1, gameMode === 'RACE' ? (groupState.myName || 'אתה') : '');
+if (useGold) {
+ctx.font = '20px sans-serif';
+ctx.textAlign = 'center';
+ctx.fillText('👑', player.isDucking ? 14 : 5, player.isDucking ? -46 : -84);
+}
+ctx.restore();
+}
+if (gameMode === 'RACE') {
+rivals.forEach(rv => {
+if (rv.laneOffset >= 0) {
+const rx = player.x + (rv.distPx - distancePx);
+if (rx > -80 && rx < width + 80) {
+const ry = groundY + rv.laneOffset + rv.y;
+drawRunnerSprite(rx, ry, rv.phase, rv.isDucking, rv.onGround, rv.color, rv.headband, 0.94, 0.9, rv.name);
+}
+}
+});
+}
+particles.forEach(p => {
+const alpha = Math.max(0, p.life / p.maxLife);
+ctx.globalAlpha = alpha;
+ctx.fillStyle = p.color;
+ctx.beginPath();
+ctx.arc(p.x, p.y, p.r * alpha, 0, Math.PI * 2);
+ctx.fill();
+});
+ctx.globalAlpha = 1;
+ctx.textAlign = 'center';
+floatingTexts.forEach(ft => {
+const alpha = Math.max(0, ft.life / ft.maxLife);
+ctx.globalAlpha = alpha;
+ctx.font = '800 18px "Rubik", "Heebo", sans-serif';
+ctx.lineWidth = 3;
+ctx.strokeStyle = 'rgba(15, 23, 42, 0.75)';
+ctx.strokeText(ft.text, ft.x, ft.y);
+ctx.fillStyle = ft.color;
+ctx.fillText(ft.text, ft.x, ft.y);
+});
+ctx.globalAlpha = 1;
+ctx.restore();
+}
+function loop(now) {
+const dt = Math.min(0.04, (now - lastTime) / 1000 || 0);
+lastTime = now;
+update(dt);
+render();
+rafId = requestAnimationFrame(loop);
+}
+modeTabs.forEach(tab => {
+tab.addEventListener('click', () => selectModeTab(tab.dataset.mode));
+});
+const OWNER_CODE = '33797';
+const OWNER_KEY = 'running_track_owner_vip_v1';
+let ownerState = {
+active: false,
+infLives: true,
+goldSkin: true,
+doubleJump: true,
+magnet: true
+};
+try {
+const savedOwner = localStorage.getItem(OWNER_KEY);
+if (savedOwner) {
+const parsed = JSON.parse(savedOwner);
+if (parsed && typeof parsed === 'object') ownerState = Object.assign(ownerState, parsed);
+}
+} catch (e) {}
+function saveOwnerState() {
+try { localStorage.setItem(OWNER_KEY, JSON.stringify(ownerState)); } catch (e) {}
+}
+function isAdminPerk(k) {
+return Boolean(ownerState.active && ownerState[k]);
+}
+function syncOwnerUI() {
+ownerLoginBox.classList.toggle('hidden-el', ownerState.active);
+ownerPerksBox.classList.toggle('hidden-el', !ownerState.active);
+const map = { infLives: togInfLives, goldSkin: togGoldSkin, doubleJump: togDoubleJump, magnet: togMagnet };
+Object.keys(map).forEach(k => {
+const on = Boolean(ownerState[k]);
+map[k].classList.toggle('on', on);
+map[k].textContent = on ? 'פעיל' : 'כבוי';
+});
+btnOwnerKey.textContent = ownerState.active ? '👑' : '🔑';
+btnOwnerKey.style.opacity = ownerState.active ? '1' : '0.75';
+}
+function openOwnerModal() {
+ownerMsg.textContent = '';
+inputOwnerCode.value = '';
+syncOwnerUI();
+ownerOverlay.classList.remove('hidden');
+}
+perkRows.forEach(row => {
+row.addEventListener('click', () => {
+const k = row.dataset.perk;
+if (!k) return;
+ownerState[k] = !ownerState[k];
+saveOwnerState();
+syncOwnerUI();
+updateHUD();
+});
+});
+btnOwnerKey.addEventListener('click', openOwnerModal);
+btnOwnerClose.addEventListener('click', () => ownerOverlay.classList.add('hidden'));
+btnOwnerUnlock.addEventListener('click', () => {
+if (inputOwnerCode.value.trim() === OWNER_CODE) {
+ownerState.active = true;
+saveOwnerState();
+unlockedStage = STAGES.length;
+saveUnlockedStage(unlockedStage);
+renderStageButtons();
+syncOwnerUI();
+updateHUD();
+showToast('👑 מצב מנהל הופעל! כל השלבים וכוחות העל פתוחים.');
+} else {
+ownerMsg.textContent = 'קוד שגוי, נסה שוב.';
+}
+});
+inputOwnerCode.addEventListener('keydown', (e) => {
+if (e.key === 'Enter') {
+e.preventDefault();
+btnOwnerUnlock.click();
+}
+});
+btnOwnerRelock.addEventListener('click', () => {
+ownerState.active = false;
+saveOwnerState();
+unlockedStage = 1;
+selectedStageId = 1;
+saveUnlockedStage(1);
+renderStageButtons();
+updateStartButtonText();
+syncOwnerUI();
+updateHUD();
+ownerOverlay.classList.add('hidden');
+showToast('חזרת למצב רגיל (כמו כל השחקנים).');
+});
+btnStart.addEventListener('click', startGame);
+btnFriendsHud.addEventListener('click', openFriendsModal);
+btnOpenFriends.addEventListener('click', openFriendsModal);
+btnCloseFriends.addEventListener('click', closeFriendsModal);
+btnCreateRoom.addEventListener('click', createLiveRoom);
+btnLeaveRoom.addEventListener('click', leaveLiveRoom);
+btnJoinRoom.addEventListener('click', () => joinLiveRoom(inputRoomCode.value));
+btnStartLiveRace.addEventListener('click', triggerLiveRaceStart);
+inputRoomCode.addEventListener('keydown', (e) => {
+if (e.key === 'Enter') {
+e.preventDefault();
+joinLiveRoom(inputRoomCode.value);
+}
+});
+inputMyName.addEventListener('input', () => {
+groupState.myName = inputMyName.value.trim() || 'אתה';
+saveGroup();
+renderQRCode();
+});
+inputGroupName.addEventListener('input', () => {
+groupState.groupName = inputGroupName.value.trim() || 'החבר׳ה שלי';
+saveGroup();
+renderQRCode();
+});
+btnAddFriend.addEventListener('click', () => {
+const name = inputFriendName.value.trim();
+if (!name) return;
+if (groupState.friends.length >= 8) {
+showToast('אפשר להוסיף עד 8 חברים בקבוצה');
+return;
+}
+groupState.friends.push({
+name: name.slice(0, 16),
+color: FRIEND_COLORS[groupState.friends.length % FRIEND_COLORS.length],
+bestTime: null
+});
+inputFriendName.value = '';
+saveGroup();
+renderFriendsUI();
+renderQRCode();
+showToast(`${name} נוסף לקבוצה!`);
+});
+inputFriendName.addEventListener('keydown', (e) => {
+if (e.key === 'Enter') {
+e.preventDefault();
+btnAddFriend.click();
+}
+});
+btnCopyGroupLink.addEventListener('click', () => {
+groupState.myName = inputMyName.value.trim() || 'אתה';
+groupState.groupName = inputGroupName.value.trim() || 'החבר׳ה שלי';
+saveGroup();
+const url = getGroupInviteUrl();
+copyTextSafe(url, 'קישור ההצטרפות לקבוצה הועתק! 📋');
+});
+btnShareResult.addEventListener('click', () => {
+const t = btnShareResult.dataset.time || '0';
+const p = btnShareResult.dataset.pos || '1';
+const me = groupState.myName || 'אני';
+const g = groupState.groupName || 'החבר׳ה שלי';
+const msg = `🏁 סיימתי במקום ${p} בתחרות במסלול המכשולים (${t} שניות)! הצטרף לקבוצה "${g}" של ${me} ונסה לעקוף אותי: ${getGroupInviteUrl()}`;
+copyTextSafe(msg, 'התוצאה והקישור הועתקו לשליחה בוואטסאפ! 📲');
+});
+btnResume.addEventListener('click', togglePause);
+btnRestartFromPause.addEventListener('click', startGame);
+btnMenuFromPause.addEventListener('click', openMenu);
+btnActionPrimary.addEventListener('click', () => {
+if (primaryActionFn) primaryActionFn();
+else startGame();
+});
+btnActionSecondary.addEventListener('click', openMenu);
+btnPause.addEventListener('click', () => {
+if (screen === 'PLAYING' || screen === 'PAUSED') togglePause();
+});
+btnMute.addEventListener('click', () => {
+ensureAudio();
+muted = !muted;
+btnMute.textContent = muted ? '🔇' : '🔊';
+});
+btnJump.addEventListener('pointerdown', (e) => {
+e.preventDefault();
+btnJump.classList.add('pressed');
+triggerJump();
+});
+btnJump.addEventListener('pointerup', () => btnJump.classList.remove('pressed'));
+btnJump.addEventListener('pointerleave', () => btnJump.classList.remove('pressed'));
+btnJump.addEventListener('pointercancel', () => btnJump.classList.remove('pressed'));
+btnDuck.addEventListener('pointerdown', (e) => {
+e.preventDefault();
+setDuck(true);
+});
+btnDuck.addEventListener('pointerup', () => setDuck(false));
+btnDuck.addEventListener('pointerleave', () => setDuck(false));
+btnDuck.addEventListener('pointercancel', () => setDuck(false));
+canvas.addEventListener('pointerdown', (e) => {
+if (screen !== 'PLAYING') return;
+touchStartY = e.clientY;
+});
+canvas.addEventListener('pointermove', (e) => {
+if (screen !== 'PLAYING' || touchStartY === null) return;
+const dy = e.clientY - touchStartY;
+if (dy < -28) {
+triggerJump();
+touchStartY = null;
+} else if (dy > 28) {
+setDuck(true);
+}
+});
+canvas.addEventListener('pointerup', () => {
+touchStartY = null;
+setDuck(false);
+});
+canvas.addEventListener('pointercancel', () => {
+touchStartY = null;
+setDuck(false);
+});
+window.addEventListener('keydown', (e) => {
+const code = e.code;
+if (code === 'ArrowUp' || code === 'Space' || code === 'KeyW') {
+e.preventDefault();
+if (screen === 'MENU') startGame();
+else if (screen === 'RESULTS') { if (primaryActionFn) primaryActionFn(); else startGame(); }
+else if (screen === 'PLAYING') triggerJump();
+} else if (code === 'ArrowDown' || code === 'KeyS') {
+e.preventDefault();
+setDuck(true);
+} else if (code === 'KeyP' || code === 'Escape') {
+if (screen === 'PLAYING' || screen === 'PAUSED') togglePause();
+} else if (code === 'Enter') {
+if (screen === 'MENU') { e.preventDefault(); startGame(); }
+else if (screen === 'RESULTS') { e.preventDefault(); if (primaryActionFn) primaryActionFn(); else startGame(); }
+}
+});
+window.addEventListener('keyup', (e) => {
+if (e.code === 'ArrowDown' || e.code === 'KeyS') setDuck(false);
+});
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('load', () => {
+renderStageButtons();
+updateStartButtonText();
+updateHUD();
+resizeCanvas();
+if (rafId) cancelAnimationFrame(rafId);
+lastTime = performance.now();
+rafId = requestAnimationFrame(loop);
+});
+syncOwnerUI();
+importGroupFromHash();
+renderRaceRivalsPreview();
+renderStageButtons();
+updateStartButtonText();
+updateHUD();
+resizeCanvas();
+})();
+</script>
+</body>
+</html>
